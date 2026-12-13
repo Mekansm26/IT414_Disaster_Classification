@@ -1,0 +1,188 @@
+
+======================================================================
+1. LOAD SAVED MODEL, TEST DATA AND PHASE 4 RESULTS
+======================================================================
+Selected model (best_model_info.json): Support Vector Machine (LinearSVC)  [LinearSVC]
+Test set: 2,156 tweets x 13,221 TF-IDF features (378 Disaster, 1778 Not Disaster)
+No training happens in this phase - the saved model only predicts.
+
+======================================================================
+2. VERIFY METRICS AGAINST PHASE 4 OUTPUT
+======================================================================
+           Recomputed now  Phase 4 CSV (4 dp)  best_model_info.json  Match
+Accuracy         0.852968            0.853000              0.853000   True
+Precision        0.565591            0.565600              0.565600   True
+Recall           0.695767            0.695800              0.695800   True
+F1-score         0.623962            0.624000              0.624000   True
+
+best_model.pkl gives the same predictions as linear_svc.pkl: True
+
+======================================================================
+3. DETAILED CLASSIFICATION REPORT (LinearSVC)
+======================================================================
+              precision    recall  f1-score   support
+
+Not Disaster     0.9320    0.8864    0.9086      1778
+    Disaster     0.5656    0.6958    0.6240       378
+
+    accuracy                         0.8530      2156
+   macro avg     0.7488    0.7911    0.7663      2156
+weighted avg     0.8678    0.8530    0.8587      2156
+
+
+======================================================================
+4. CONFUSION MATRIX
+======================================================================
+                      Predicted Not Disaster   Predicted Disaster
+Actual Not Disaster   TN = 1576                 FP = 202
+Actual Disaster       FN = 115                  TP = 263
+
+TP 263: disaster tweets correctly detected (69.58% of 378 disasters)
+FN 115: disaster tweets MISSED (30.42% of disasters)
+FP 202: normal tweets wrongly flagged - false alarms (11.36% of 1778 normal tweets)
+TN 1576: normal tweets correctly ignored (88.64% of normal tweets)
+
+Of 465 tweets flagged as Disaster, 263 were real (56.56% = precision)
+Of 1691 tweets passed as Not Disaster, 1576 were correct (93.20% = negative predictive value)
+Specificity (normal tweets correctly ignored): 88.64%
+
+======================================================================
+5. ERROR ANALYSIS - FALSE ALARMS AND MISSED DISASTERS
+======================================================================
+Most confident FALSE ALARMS (actual Not Disaster, predicted Disaster):
+           keyword                                                                                                                                         text  decision_score
+         collision                                                                                            Willows Collision https://t.co/sgfbJ65ehU #slider           1.631
+             crash                                                        . "killed" a Nigerian Nigerian Dauda Onoruoiza on Ukrainian plane with #FakeNews htt…           1.360
+        earthquake                     Puerto Rico - Earthquake 🌋 South Korea - Bush fire 🔥 Mexico volcano erupting 🌋 Guatemala volcano is still erupting 🌋 In…           1.324
+        earthquake                    Puerto Rico - Earthquake 🌋 South Korea - Bush fire 🔥 Mexico volcano erupting 🌋 Guatemala volcano is still erupting 🌋 Ind…           1.255
+     violent storm With arrival of #StormBrendan to East coast bringing S/SW winds up to violent Storm Force 11, together with high Sp… https://t.co/8llRV8PECV           1.145
+chemical emergency Flood waters 💦 and standing waters pose various risks, including infectious diseases, chemical hazards, and injurie… https://t.co/YhlulOWKjo           1.108
+     violent storm                 With arrival of #StormBrendan to East coast bringing S/SW winds up to violent Storm Force 11, together with high Spring tid…           1.069
+           seismic               Taal is one of the most active volcanoes in a nation hit periodically by eruptions and earthquakes due to its location on the…           0.955
+
+Most confident MISSED DISASTERS (actual Disaster, predicted Not Disaster):
+     keyword                                                                                                                                         text  decision_score
+  apocalypse                      Day 9: Post-apocalyptic Lance really wants to share everything with his best buddy, but the apocalypse means hard time…          -1.447
+      bombed   ---------- Oct 2033 ---------- United States of America has bombed Kiribati 84 Countries left 🇺🇸 United States of… https://t.co/z8UbW8MujQ          -1.245
+       wreck              Every rivet on PAF F16s is carefully scrutinized by US and that's where the problem happened. PAF with… https://t.co/HZJgIcnxeo          -1.228
+    war zone Sweden is a war zone. They have multiple bombs going off every day all around the country. Here are two of the bigg… https://t.co/xoBGqdyO44          -1.170
+body bagging                                                                                            Poor . I think he’s dead after this body bagging.          -1.158
+     tragedy                        #TheAustralian never fails to disappoint. The tragedy of this kid's death does nothing to ex… https://t.co/WNBXmLDbAc          -1.090
+       panic                                               Watch the panic among Bank depositors in Bangalore. MP and must speak to Modi... If not scare…          -1.081
+   oil spill           Volunteers battle to remove oil from Paiva beach, Pernambuco state, Brazil. Oil has washed up on more than 130 beaches along a 2,…          -1.002
+
+Keywords with the most errors (keywords with >= 8 test tweets):
+                tweets  FP  FN  errors  error_rate
+keyword                                           
+volcano             14   7   2       9       0.643
+violent storm       17   7   1       8       0.471
+razed               14   3   4       7       0.500
+displaced           18   3   4       7       0.389
+suicide bomber       8   5   1       6       0.750
+terrorist           11   3   2       5       0.455
+apocalypse          13   1   4       5       0.385
+oil spill           13   2   3       5       0.385
+fatalities          15   5   0       5       0.333
+crash               20   5   0       5       0.250
+
+Performance on truncated vs complete tweets:
+                            tweets      F1  Accuracy
+Truncated by Twitter ('…')    1443  0.6203    0.8448
+Complete tweet                 713  0.6324    0.8696
+
+======================================================================
+6. MOST INFLUENTIAL TERMS (LinearSVC coefficients)
+======================================================================
+Terms pushing toward DISASTER:
+thunderstorm    2.600
+collision       2.242
+ukrainian       1.881
+injury          1.854
+windstorm       1.723
+rescue          1.715
+apartment       1.707
+shock           1.705
+influenza       1.628
+kill            1.613
+injure          1.602
+nasa            1.598
+scar            1.598
+several         1.568
+sinkhole        1.560
+massacre        1.506
+lane            1.442
+whirlwind       1.406
+strike          1.406
+due             1.400
+
+Terms pushing toward NOT DISASTER:
+like         -1.390
+make         -1.368
+every        -1.366
+not          -1.365
+love         -1.248
+feel         -1.066
+support      -1.039
+live         -1.030
+else         -0.999
+donation     -0.979
+body bag     -0.932
+eyewitness   -0.930
+business     -0.888
+question     -0.883
+want         -0.879
+never        -0.875
+open         -0.863
+heart        -0.861
+terrorism    -0.854
+dream        -0.852
+
+======================================================================
+7. DECISION SCORES AND PRECISION-RECALL TRADE-OFF (no threshold change)
+======================================================================
+Average precision (area under PR curve): 0.6915
+Tweets with a decision score > 0 are predicted Disaster (the default threshold, kept as is).
+  threshold -0.50: precision 0.3675  recall 0.8915  F1 0.5205
+  threshold -0.25: precision 0.4592  recall 0.7884  F1 0.5803
+  threshold +0.00: precision 0.5656  recall 0.6958  F1 0.6240
+  threshold +0.25: precision 0.7138  recall 0.6005  F1 0.6523
+  threshold +0.50: precision 0.7991  recall 0.4524  F1 0.5777
+This only illustrates the trade-off. Picking a new threshold from the TEST set would be
+tuning on test data, so the deployed model keeps the default threshold of 0.
+
+======================================================================
+8. COMPARISON WITH THE OTHER FOUR MODELS
+======================================================================
+                                    Accuracy  Precision  Recall  F1-score    TN   FP   FN   TP  F1 vs LinearSVC        F1 95% CI LinearSVC F1 minus model (95% CI) Bootstrap samples where LinearSVC wins
+Support Vector Machine (LinearSVC)    0.8530     0.5656  0.6958    0.6240  1576  202  115  263           0.0000  0.5858 - 0.6610                                 -                                      -
+Logistic Regression                   0.8432     0.5402  0.7116    0.6142  1549  229  109  269          -0.0098  0.5765 - 0.6508                -0.0111 to +0.0301                                  83.2%
+Multinomial Naive Bayes               0.8850     0.7826  0.4762    0.5921  1728   50  198  180          -0.0319  0.5425 - 0.6348                -0.0074 to +0.0735                                  94.8%
+Random Forest                         0.8794     0.8391  0.3862    0.5290  1750   28  232  146          -0.0950  0.4754 - 0.5783                +0.0468 to +0.1449                                 100.0%
+Decision Tree                         0.8126     0.4715  0.5688    0.5156  1537  241  163  215          -0.1084  0.4725 - 0.5564                +0.0668 to +0.1515                                 100.0%
+
+All four metrics for all five models match Phase 4: True
+
+======================================================================
+9. PHASE 5 VERIFICATION
+======================================================================
+[PASS] Selected model is LinearSVC
+[PASS] Recomputed metrics match Phase 4 CSV and best_model_info.json
+[PASS] best_model.pkl == linear_svc.pkl predictions
+[PASS] Confusion matrix totals = test set size
+[PASS] TP/FP/FN/TN match Phase 4
+[PASS] Other four models' metrics match Phase 4
+[PASS] LinearSVC still has the highest F1
+[PASS] Model was not retrained (coefficients identical to linear_svc.pkl)
+Saved: results\phase5\bootstrap_f1_comparison.png
+Saved: results\phase5\classification_report.csv
+Saved: results\phase5\confusion_matrix_linear_svc.png
+Saved: results\phase5\decision_scores_and_pr_curve.png
+Saved: results\phase5\false_negative_examples.csv
+Saved: results\phase5\false_positive_examples.csv
+Saved: results\phase5\model_comparison_with_ci.csv
+Saved: results\phase5\phase5_evaluation_report.md
+Saved: results\phase5\phase5_output.txt
+Saved: results\phase5\test_predictions_linear_svc.csv
+Saved: results\phase5\top_coefficients.png
+
+Phase 5 complete.

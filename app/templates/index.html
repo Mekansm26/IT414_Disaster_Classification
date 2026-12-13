@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disaster Tweet Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">!</span>
+        <div>
+          <h1>Disaster Tweet Classifier</h1>
+          <p class="subtitle">Natural Language Processing + Machine Learning · IT414 Final Project</p>
+          <p class="author">Harry Fernandez · IT4R10</p>
+        </div>
+      </div>
+      <span class="model-pill" title="Model loaded on the server">Model: {{ model_name }}</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card input-card" aria-labelledby="input-title">
+      <h2 id="input-title">Enter a tweet</h2>
+      <p class="hint">The model predicts whether the tweet is about a real disaster or not.</p>
+
+      <form id="tweet-form" novalidate>
+        <label for="tweet" class="sr-only">Tweet text</label>
+        <textarea id="tweet" name="tweet" rows="5" maxlength="{{ max_chars }}"
+                  placeholder="e.g. Flash flood warning in effect, residents told to evacuate immediately"
+                  aria-describedby="char-count form-error"></textarea>
+        <div class="input-meta">
+          <span id="char-count" data-max="{{ max_chars }}">0 / 280 characters (tweet length)</span>
+          <span class="kbd-hint">Ctrl + Enter to classify</span>
+        </div>
+
+        <div class="examples" aria-label="Example tweets">
+          <span class="examples-label">Try an example:</span>
+          <button type="button" class="chip" data-example="BREAKING: 6.8 magnitude earthquake strikes off the coast, buildings collapsed and dozens trapped #earthquake">Earthquake report</button>
+          <button type="button" class="chip" data-example="Train derailed near the station this morning, several passengers injured and taken to hospital">Train derailment</button>
+          <button type="button" class="chip" data-example="This new album is absolute fire, I can't stop listening">"Album is fire"</button>
+          <button type="button" class="chip" data-example="My exam today was a total disaster lol">"Exam was a disaster"</button>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="actions">
+          <button type="submit" id="classify-btn" class="btn btn-primary">
+            <span class="btn-label">Classify Tweet</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="result" class="card result-card" aria-live="polite" hidden>
+      <div class="result-head">
+        <div id="result-badge" class="result-badge">
+          <span id="result-icon" class="result-icon" aria-hidden="true"></span>
+          <div>
+            <p class="result-caption">Prediction</p>
+            <p id="result-label" class="result-label"></p>
+          </div>
+        </div>
+        <p id="result-sentence" class="result-sentence"></p>
+      </div>
+
+      <div class="score-block">
+        <div class="score-title">
+          <span>Decision score: <strong id="score-value"></strong></span>
+          <span id="score-strength" class="score-strength"></span>
+        </div>
+        <div class="meter" role="img" aria-label="Decision score position">
+          <div class="meter-half meter-neg"></div>
+          <div class="meter-half meter-pos"></div>
+          <div class="meter-zero"></div>
+          <div id="meter-marker" class="meter-marker"></div>
+        </div>
+        <div class="meter-scale">
+          <span>&larr; Not Disaster</span><span>0 = decision boundary</span><span>Disaster &rarr;</span>
+        </div>
+        <p class="note">LinearSVC does not output a probability. The score is the signed distance from the
+          decision boundary: positive means Disaster, and the further from 0, the more certain the model.</p>
+      </div>
+
+      <details class="details">
+        <summary>How the model processed this tweet</summary>
+        <dl>
+          <dt>Your input</dt><dd id="detail-input"></dd>
+          <dt>After preprocessing</dt><dd><code id="detail-clean"></code></dd>
+          <dt>Terms recognised by the model (<span id="detail-term-count"></span>)</dt>
+          <dd id="detail-terms" class="term-list"></dd>
+        </dl>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="how-title">
+      <h2 id="how-title">How it works</h2>
+      <ol class="pipeline">
+        <li><span class="step-num">1</span><strong>User interface</strong><span>You type a tweet in this page.</span></li>
+        <li><span class="step-num">2</span><strong>API request</strong><span>JavaScript sends it to the Flask API <code>POST /api/predict</code>.</span></li>
+        <li><span class="step-num">3</span><strong>Preprocessing</strong><span>Lowercase, remove links/mentions/symbols, expand contractions, remove stopwords, lemmatize.</span></li>
+        <li><span class="step-num">4</span><strong>ML model</strong><span>TF-IDF (unigrams + bigrams) turns words into numbers; LinearSVC classifies them.</span></li>
+        <li><span class="step-num">5</span><strong>Output</strong><span>The predicted category is returned and shown above.</span></li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="perf-title">
+      <h2 id="perf-title">Model performance</h2>
+      <p class="hint">Measured on 2,156 held-out test tweets that the model never saw during training
+        (precision, recall and F1 for the Disaster class).</p>
+      <div class="stats">
+        <div class="stat"><span class="stat-value">{{ '%.1f' % (metrics['F1-score'] * 100) }}%</span><span class="stat-label">F1-score</span></div>
+        <div class="stat"><span class="stat-value">{{ '%.1f' % (metrics['Recall'] * 100) }}%</span><span class="stat-label">Recall</span></div>
+        <div class="stat"><span class="stat-value">{{ '%.1f' % (metrics['Precision'] * 100) }}%</span><span class="stat-label">Precision</span></div>
+        <div class="stat"><span class="stat-value">{{ '%.1f' % (metrics['Accuracy'] * 100) }}%</span><span class="stat-label">Accuracy</span></div>
+      </div>
+      <p class="note">The model can be wrong, especially with sarcasm, figurative language or very short tweets.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Developed by <strong>Harry Fernandez</strong> (IT4R10) · IT414 – IT Elective 3<br>
+      Disaster Tweet Classification Using NLP and Machine Learning · Python, scikit-learn, NLTK, Flask
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

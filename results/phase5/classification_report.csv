@@ -1,0 +1,6 @@
+﻿,precision,recall,f1-score,support
+Not Disaster,0.932,0.8864,0.9086,1778.0
+Disaster,0.5656,0.6958,0.624,378.0
+accuracy,0.853,0.853,0.853,0.853
+macro avg,0.7488,0.7911,0.7663,2156.0
+weighted avg,0.8678,0.853,0.8587,2156.0

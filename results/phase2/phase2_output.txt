@@ -1,0 +1,157 @@
+
+======================================================================
+1. LOAD ORIGINAL DATASET
+======================================================================
+Original shape: 11,370 rows x 5 columns
+
+======================================================================
+2. SELECT RELEVANT COLUMNS
+======================================================================
+Kept columns: id, keyword (reference only), text (input feature), target (label)
+Dropped column: location (30% missing, user-typed, not needed for text classification)
+
+======================================================================
+3. HANDLE MISSING VALUES
+======================================================================
+id         0
+keyword    0
+text       0
+target     0
+Rows removed for missing/blank text or label: 0
+
+======================================================================
+4. REMOVE EXACT DUPLICATE TWEETS
+======================================================================
+[exact text] values with conflicting labels: 2 -> 4 rows removed
+[exact text] extra copies with the same label removed: 145
+Rows remaining: 11,221
+
+======================================================================
+5. TEXT NORMALIZATION (src/preprocessing.py)
+======================================================================
+Stopwords removed: NLTK English list minus kept words
+  NLTK list size after keeping meaningful words: 188
+  Words deliberately KEPT: ['against', 'down', 'no', 'nor', 'not', 'off', 'out', 'over', 'under', 'up']
+Normalized 11,221 tweets.
+
+Step-by-step example (real tweet from the dataset):
+  original              : Fire Engulfs Ambulance Conveying Corpse of Catholic Priest’s Mother; #streetjournal https://t.co/gK6dAGKRrL
+  html_unicode_fixed    : Fire Engulfs Ambulance Conveying Corpse of Catholic Priest's Mother; #streetjournal https://t.co/gK6dAGKRrL
+  lowercased            : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal https://t.co/gk6dagkrrl
+  urls_removed          : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal  
+  mentions_removed      : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal  
+  hashtags_split        : fire engulfs ambulance conveying corpse of catholic priest's mother;  streetjournal   
+  contractions_expanded : fire engulfs ambulance conveying corpse of catholic priest mother;  streetjournal   
+  noise_removed         : fire engulfs ambulance conveying corpse of catholic priest mother streetjournal
+  tokens                : ['fire', 'engulfs', 'ambulance', 'conveying', 'corpse', 'of', 'catholic', 'priest', 'mother', 'streetjournal']
+  no_stopwords          : ['fire', 'engulfs', 'ambulance', 'conveying', 'corpse', 'catholic', 'priest', 'mother', 'streetjournal']
+  lemmatized            : ['fire', 'engulf', 'ambulance', 'convey', 'corpse', 'catholic', 'priest', 'mother', 'streetjournal']
+  clean_text            : fire engulf ambulance convey corpse catholic priest mother streetjournal
+
+======================================================================
+6. REMOVE TWEETS THAT BECAME EMPTY
+======================================================================
+Tweets with no words left after cleaning (only links/symbols/stopwords): 8
+                                                                                                                                        text  target
+                                                                                                                   … https://t.co/6VsH3kdagn       0
+                                                        কাশ্মীৰৰ মাছিল ছেক্টৰত হিমস্খলনত ৩ জোৱান ছহীদ, এজন সন্ধানহীন https://t.co/gIm5W8mC1b       0
+                                                                                                                                      I will       0
+"ɪ ᴡɪꜱʜ ʏᴏᴜʀ ʟᴜᴄᴋ." ɪ ꜱᴀɴɢ, ᴜɴᴅᴇʀ ᴛʜᴇ ʙᴀɴɴᴇʀ ᴏꜰ ɢᴏᴏᴅ ᴛʜᴏᴜɢʜᴛꜱ, ᴇᴠᴇɴ ᴛʜᴏᴜɢʜ ᴛʜᴇ ᴛʀᴜᴛʜ ɪꜱ ᴛʜᴀᴛ ɪ ᴀᴍ ꜱᴛᴀʀᴠᴇᴅ ꜰᴏʀ ᴀꜰꜰᴇᴄ… https://t.co/QaTgtsuPQ7       0
+                                                                                                                    I'm so done, so so done.       0
+
+======================================================================
+7. REMOVE NEAR-DUPLICATES (identical after cleaning)
+======================================================================
+Example near-duplicate group (different raw text, same cleaned text):
+                                                                                                                                        text  target
+                    This was the actual report about a Nuclear Emergency warning sent out in error From Pickering Nuclear Power plant to Re…       1
+This was the actual report about a Nuclear Emergency warning sent out in error From Pickering Nuclear Power plant t… https://t.co/ZwgWG1mC9l       1
+[cleaned text] values with conflicting labels: 15 -> 41 rows removed
+[cleaned text] extra copies with the same label removed: 393
+Why: copies that differ only by a link would end up in BOTH the training and
+testing sets, inflating test scores (data leakage).
+Rows remaining: 10,779
+
+======================================================================
+8. BEFORE AND AFTER PREPROCESSING (sample)
+======================================================================
+
+[1 - Disaster]
+  BEFORE: NWSSevereTstorm Severe Thunderstorm Warning including Clinton NC, Mount Olive NC, Brogden NC until 3:00 PM EST https://t.co/hOe8p54hyN
+  AFTER : nwsseveretstorm severe thunderstorm warn include clinton nc mount olive nc brogden nc pm est
+
+[1 - Disaster]
+  BEFORE: A Palestinian mother trying to protect her children from Zionists They all feel fear, terror and sadness Fuck Zionism Lo…
+  AFTER : palestinian mother try protect child zionist feel fear terror sadness fuck zionism lo
+
+[1 - Disaster]
+  BEFORE: Proceeds will go to Taal volcano eruption victims 😞💜
+  AFTER : proceed go taal volcano eruption victim
+
+[1 - Disaster]
+  BEFORE: #1495Days Since #ZariaMassacre and the unlawful detention of Sheikh Zakzaky by the wicked mass murderer President …
+  AFTER : day since zariamassacre unlawful detention sheikh zakzaky wicked mass murderer president
+
+[1 - Disaster]
+  BEFORE: Arsonist sets cars ablaze at dealership https://t.co/gOQvyJbpVI
+  AFTER : arsonist set car ablaze dealership
+
+[0 - Not Disaster]
+  BEFORE: ⏪DEGALE'S DRAMATIC DRAW!⏪ Three years ago today fought a thrilling battle with in New York 🗽…
+  AFTER : degale dramatic draw three year ago today fight thrill battle new york
+
+[0 - Not Disaster]
+  BEFORE: trauma does not make you stronger trauma makes you traumatised
+  AFTER : trauma not make stronger trauma make traumatise
+
+[0 - Not Disaster]
+  BEFORE: # Trump in Accident # Crash - Airplane # Ukraine is the main factor as the most powerful person in the world whose count…
+  AFTER : trump accident crash airplane ukraine main factor powerful person world whose count
+
+[0 - Not Disaster]
+  BEFORE: WOOOOOH!!! JESUS CHRIST LORD HELP US SOOBDERS!! I CANT I WONT SURVIVE THIS KWNDKWJSKW https://t.co/So5edxuHjv
+  AFTER : woooh jesus christ lord help soobders not not survive kwndkwjskw
+
+[0 - Not Disaster]
+  BEFORE: Safety first⛔️ #WhatsApp https://t.co/Ooxtzmmydh
+  AFTER : safety first whatsapp
+
+======================================================================
+9. STATISTICS BEFORE vs AFTER
+======================================================================
+                                  before     after
+average words per tweet            17.33      9.73
+vocabulary size (unique words)  39478.00  16643.00
+
+Class distribution after cleaning:
+               label  count  percent
+target                              
+0       Not Disaster   8888    82.46
+1           Disaster   1891    17.54
+
+Top 20 words - Disaster: ['fire', 'people', 'not', 'kill', 'volcano', 'train', 'iran', 'over', 'storm', 'year', 'australia', 'thunderstorm', 'warn', 'attack', 'no', 'due', 'taal', 'two', 'news', 'out']
+
+Top 20 words - Not Disaster: ['not', 'get', 'like', 'up', 'people', 'one', 'no', 'say', 'out', 'go', 'would', 'fire', 'make', 'need', 'think', 'know', 'see', 'time', 'year', 'want']
+
+======================================================================
+10. SAVING CHARTS
+======================================================================
+Saved: results\phase2\before_after_examples.csv
+Saved: results\phase2\class_distribution_after_cleaning.png
+Saved: results\phase2\cleaning_steps.png
+Saved: results\phase2\phase2_output.txt
+Saved: results\phase2\step_by_step_example.txt
+Saved: results\phase2\top_words_after_cleaning.png
+
+======================================================================
+11. SAVE AND VERIFY PROCESSED DATASET
+======================================================================
+[PASS] File reloads with same number of rows
+[PASS] No empty clean_text
+[PASS] No duplicate clean_text
+[PASS] Labels are only 0 and 1
+[PASS] Still at least 5,000 records
+
+Saved: dataset\processed_tweets.csv  (10,779 rows, columns: ['id', 'keyword', 'text', 'clean_text', 'target'])
+
+Phase 2 complete.

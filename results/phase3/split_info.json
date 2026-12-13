@@ -1,0 +1,41 @@
+{
+  "source_file": "dataset/processed_tweets.csv",
+  "input_feature": "clean_text",
+  "target": "target",
+  "total_records": 10779,
+  "train_records": 8623,
+  "test_records": 2156,
+  "test_size": 0.2,
+  "stratified": true,
+  "random_state": 42,
+  "class_distribution": {
+    "train": {
+      "Not Disaster": 7110,
+      "Disaster": 1513
+    },
+    "test": {
+      "Not Disaster": 1778,
+      "Disaster": 378
+    }
+  },
+  "tfidf_params": {
+    "ngram_range": [
+      1,
+      2
+    ],
+    "min_df": 2,
+    "max_df": 0.95,
+    "sublinear_tf": true,
+    "lowercase": false,
+    "token_pattern": "(?u)\\b\\w\\w+\\b"
+  },
+  "vocabulary_size": 13221,
+  "X_train_shape": [
+    8623,
+    13221
+  ],
+  "X_test_shape": [
+    2156,
+    13221
+  ]
+}

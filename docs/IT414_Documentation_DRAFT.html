@@ -1,0 +1,3103 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>IT414 Documentation - Disaster Tweet Classification (DRAFT)</title><style>
+@page { size: Letter; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: "Segoe UI", Calibri, Arial, sans-serif; font-size: 10.5pt; color: #1c2430; line-height: 1.45; max-width: 900px; margin: 0 auto; padding: 0 12px; }
+h2 { font-size: 16pt; color: #1b2a4a; border-bottom: 2px solid #2f5bea; padding-bottom: 3px; margin-top: 22px; }
+h3 { font-size: 12pt; color: #24376b; margin: 16px 0 6px; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 8.8pt; page-break-inside: auto; }
+th, td { border: 1px solid #c9d1de; padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: #eef2fb; }
+tr { page-break-inside: avoid; }
+code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f3f5f9; padding: 0 3px; border-radius: 3px; }
+pre { background: #f6f8fb; border: 1px solid #dfe4ec; padding: 8px; font-size: 7.6pt; line-height: 1.3; white-space: pre-wrap; word-break: break-word; border-radius: 6px; }
+pre code { background: none; padding: 0; font-size: 7.6pt; }
+figure { margin: 10px auto 14px; text-align: center; page-break-inside: avoid; }
+figure img { border: 1px solid #dfe4ec; max-height: 215mm; width: auto; object-fit: contain; }
+figcaption, .tcap { font-size: 9pt; color: #44506a; margin-top: 4px; }
+.tcap { margin: 10px 0 2px; }
+.figrow { display: flex; gap: 12px; align-items: flex-start; }
+.figrow figure { flex: 1; }
+.todo { background: #fff2a8; color: #7a4b00; font-weight: 600; padding: 0 3px; }
+.pagebreak { page-break-after: always; }
+.titlepage { text-align: center; page-break-after: always; padding-top: 70px; }
+.titlepage .school { font-size: 13pt; font-weight: 600; }
+.titlepage .subject { font-size: 12pt; margin-top: 30px; }
+.titlepage .title { font-size: 22pt; color: #1b2a4a; margin: 50px 30px 10px; line-height: 1.25; border: none; }
+.titlepage .subtitle { font-size: 12pt; color: #44506a; }
+.titlepage table.tp { width: 70%; margin: 70px auto 0; font-size: 11.5pt; }
+.titlepage table.tp td { border: none; border-bottom: 1px solid #c9d1de; padding: 8px; }
+.titlepage table.tp td:first-child { font-weight: 600; width: 30%; }
+.toc-page { page-break-after: always; }
+.toc-page ol { font-size: 12pt; line-height: 2; }
+.draft-banner { background: #fff2a8; border: 1px solid #e6c84b; padding: 6px 10px; font-size: 9pt; margin: 10px 0; }
+</style></head>
+<body><div class="draft-banner"><b>DRAFT</b> – generated from the project result files by <code>src/build_documentation.py</code>. Yellow items must be completed by the student.</div><div class="titlepage">
+<p class="school">University of Science and Technology of Southern Philippines</p>
+<p class="subject">IT414 – IT Elective 3<br>Final Project</p>
+<h1 class="title">Disaster Tweet Classification Using Natural Language Processing and Machine Learning</h1>
+<p class="subtitle">Text Classification and Machine Learning System Integration</p>
+<table class="tp">
+<tr><td>Student</td><td>Harry Fernandez</td></tr>
+<tr><td>Section</td><td>IT4R10</td></tr>
+<tr><td>Subject</td><td>IT414 – IT Elective 3</td></tr>
+<tr><td>Instructor</td><td><span class="todo">[INSTRUCTOR NAME]</span></td></tr>
+<tr><td>Date</td><td>December 2026</td></tr>
+</table>
+</div>
+
+<div class="toc-page">
+<h2>Table of Contents</h2>
+<ol>
+<li>Title Page</li>
+<li>Introduction</li>
+<li>Project Objectives</li>
+<li>Dataset Description</li>
+<li>Data Preparation</li>
+<li>Text Normalization</li>
+<li>Feature Extraction</li>
+<li>Model Development</li>
+<li>Results and Performance Evaluation</li>
+<li>Best Model Selection</li>
+<li>System Integration (including Application Testing)</li>
+<li>Conclusion</li>
+<li>References</li>
+<li>Appendices</li>
+</ol>
+</div>
+<h2>2. Introduction</h2>
+<h3>2.1 Background</h3>
+<p>During emergencies such as earthquakes, floods, typhoons and fires, people post information on social media
+within minutes, often faster than official reports. Platforms like Twitter (now X) can therefore help
+disaster-response teams and news organisations notice events early. The difficulty is that disaster words are
+also used in everyday, figurative ways: <em>"this album is fire"</em>, <em>"my exam was a total disaster"</em>,
+<em>"we got crushed, what a massacre"</em>. Reading every post by hand is impossible at the speed and volume of
+social media.</p>
+<h3>2.2 Problem statement</h3>
+<p>Given the text of a tweet, can a computer automatically decide whether it is about a <strong>real disaster</strong>
+or <strong>not</strong>? This is a <strong>binary text classification</strong> problem with two classes:
+<strong>1 = Disaster</strong> and <strong>0 = Not Disaster</strong>.</p>
+<h3>2.3 Purpose</h3>
+<p>This project builds a complete text classification system: it prepares a real labelled tweet dataset,
+normalises the text, converts it into numerical TF-IDF features, trains and compares five machine learning
+algorithms, selects the best one using appropriate metrics, and integrates it into a working web application
+through a Flask API, so that any user can type a tweet and receive a prediction from the trained model.</p>
+<h3>2.4 Significance</h3>
+<ul>
+<li><strong>For disaster response:</strong> a filter like this can reduce the number of posts humans must read.</li>
+<li><strong>For learning:</strong> the project demonstrates the full NLP pipeline taught in IT414 – data preparation,
+  normalization, feature extraction, model comparison, evaluation on imbalanced data and API integration.</li>
+<li><strong>Honest evaluation:</strong> the project shows why accuracy alone is misleading for imbalanced data and reports
+  the model's real strengths and weaknesses.</li>
+</ul>
+<h2>3. Project Objectives</h2>
+<h3>3.1 General objective</h3>
+<p>To develop and evaluate a machine learning system that classifies tweets as disaster-related or not, and to
+integrate the best-performing model into a functional web application through an API.</p>
+<h3>3.2 Specific objectives</h3>
+<ol>
+<li>Acquire and explore a real-world labelled tweet dataset with at least 5,000 records.</li>
+<li>Clean the data (missing values, duplicates, noise) and apply text normalization techniques.</li>
+<li>Convert text to numerical features using TF-IDF with unigrams and bigrams, without data leakage.</li>
+<li>Train and compare five algorithms: Logistic Regression, Multinomial Naive Bayes, Support Vector Machine
+   (LinearSVC), Random Forest and Decision Tree, on the same training/testing split.</li>
+<li>Evaluate the models using accuracy, precision, recall, F1-score and confusion matrices, and justify the best model.</li>
+<li>Integrate the best model into a Flask web application with input validation and error handling.</li>
+<li>Test the application (functional, API, ML integration, user interface and performance) and document the results.</li>
+</ol>
+<div class="pagebreak"></div>
+
+<h2>4. Dataset Description</h2>
+<h3>4.1 Source</h3>
+<ul>
+<li><strong>Dataset:</strong> <em>Disaster Tweets</em> – "Real or Not? NLP with Disaster Tweets challenge add-on"</li>
+<li><strong>Author:</strong> Viktor S (Kaggle username <strong>vstepanenko</strong>)</li>
+<li><strong>URL:</strong> <a href="https://www.kaggle.com/datasets/vstepanenko/disaster-tweets">https://www.kaggle.com/datasets/vstepanenko/disaster-tweets</a></li>
+<li><strong>Version:</strong> 3 (last updated 12 November 2020). The file size of the version-3 dataset reported by Kaggle
+  (1,615,005 bytes) is identical to the <code>tweets.csv</code> used in this project.</li>
+<li><strong>License:</strong> CC0: Public Domain (as reported by Kaggle's dataset information)
+  <span class="todo">[open the Kaggle page once and confirm the license shown there]</span></li>
+<li><strong>Origin:</strong> an add-on to the data of Kaggle's <em>Natural Language Processing with Disaster Tweets</em>
+  ("Real or Not?") competition, whose structure comes from the "Disasters on social media" dataset. The new
+  tweets were collected on 14 January 2020 and classified manually; later versions corrected some labels.
+  Topics include the Taal Volcano eruption in Batangas, Philippines, Australian bushfires and the downing of
+  flight PS752 in Iran.</li>
+<li><strong>File used:</strong> <code>tweets.csv</code> (11,370 records excluding the header, 5 columns). Submission name:
+  IT4R10-Fernandez-DisasterTweets.csv</li>
+<li><strong>Note:</strong> the dataset contains real tweets, some with offensive language.</li>
+</ul>
+<h3>4.2 Attributes</h3>
+<p class="tcap"><b>Table 1.</b> Dataset attributes (from Phase 1 inspection of tweets.csv).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Attribute</th>
+<th style="text-align: left;">Type</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: right;">Missing</th>
+<th style="text-align: left;">Used in model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">id</td>
+<td style="text-align: left;">int64</td>
+<td style="text-align: left;">Unique record number</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr>
+<td style="text-align: left;">keyword</td>
+<td style="text-align: left;">object</td>
+<td style="text-align: left;">Disaster-related search keyword (219 unique, URL-encoded e.g. 'body%20bag')</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">No (reference only)</td>
+</tr>
+<tr>
+<td style="text-align: left;">location</td>
+<td style="text-align: left;">object</td>
+<td style="text-align: left;">User-entered location (free text)</td>
+<td style="text-align: right;">3418</td>
+<td style="text-align: left;">No</td>
+</tr>
+<tr>
+<td style="text-align: left;">text</td>
+<td style="text-align: left;">object</td>
+<td style="text-align: left;">Tweet text - the INPUT FEATURE</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">target</td>
+<td style="text-align: left;">int64</td>
+<td style="text-align: left;">Label - the TARGET: 1 = Disaster, 0 = Not Disaster</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">Yes (label)</td>
+</tr>
+</tbody>
+</table>
+<h3>4.3 Labels and class distribution</h3>
+<p class="tcap"><b>Table 2.</b> Class distribution of the original dataset.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Label</th>
+<th style="text-align: left;">Records</th>
+<th style="text-align: left;">Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">0 - Not Disaster</td>
+<td style="text-align: left;">9,256</td>
+<td style="text-align: left;">81.41%</td>
+</tr>
+<tr>
+<td style="text-align: left;">1 - Disaster</td>
+<td style="text-align: left;">2,114</td>
+<td style="text-align: left;">18.59%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Total</td>
+<td style="text-align: left;">11,370</td>
+<td style="text-align: left;">100.00%</td>
+</tr>
+</tbody>
+</table>
+<p>The dataset is <strong>imbalanced</strong>: there are 4.38 Not Disaster tweets for every Disaster tweet. A model that
+always answers "Not Disaster" would already be 81.41% accurate while finding no disasters at all.
+This is why precision, recall and F1-score are used in addition to accuracy (Section 9).</p>
+<figure><img src="../results/phase1/class_distribution.png" style="max-width:62%"><figcaption><b>Figure 1.</b> Class distribution of the original dataset (Phase 1).</figcaption></figure>
+
+<h3>4.4 Sample records</h3>
+<p class="tcap"><b>Table 3.</b> Sample records from tweets.csv.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">id</th>
+<th style="text-align: left;">keyword</th>
+<th style="text-align: left;">location</th>
+<th style="text-align: left;">text</th>
+<th style="text-align: right;">target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">ablaze</td>
+<td style="text-align: left;">New York City</td>
+<td style="text-align: left;">Arsonist sets cars ablaze at dealership https://t.co/gOQvyJbpVI</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">ablaze</td>
+<td style="text-align: left;">(blank)</td>
+<td style="text-align: left;">"Lord Jesus, your love brings freedom and pardon. Fill me with your Holy Spirit and set my heart ablaze with your l… https://t.co/VlTznnPNi8</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td style="text-align: left;">ablaze</td>
+<td style="text-align: left;">London, England</td>
+<td style="text-align: left;">Several houses have been set ablaze in Ngemsibaa village, Oku sub division in the North West Region of Cameroon by… https://t.co/99uHGAzxy2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">ablaze</td>
+<td style="text-align: left;">Accra, Ghana</td>
+<td style="text-align: left;">National Security Minister, Kan Dapaah's side chic has set the internet ablaze with her latest powerful video.… https://t.co/rhzOMQVSlj</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>The sample shows the main challenge: records 4 and 8 use "ablaze" figuratively and are labelled 0.
+Keywords alone cannot decide the label: for example, "drowning" and "fear" appear mostly in
+Not Disaster tweets while "sinkhole" and "thunderstorm" are mostly Disaster tweets (Figure 2).</p>
+<figure><img src="../results/phase1/top_keywords.png" style="max-width:100%"><figcaption><b>Figure 2.</b> Most frequent keywords in each class (Phase 1).</figcaption></figure>
+
+<h3>4.5 Compliance with the dataset requirements</h3>
+<ul>
+<li>At least 5,000 records: <strong>11,370</strong> – met.</li>
+<li>Text is the primary input: <code>text</code> column – met.</li>
+<li>Predefined labels: <code>target</code> (0/1) – met.</li>
+<li>Identifiable source: Kaggle URL above – met.</li>
+<li>Not the IMDb dataset – met. <span class="todo">[Confirm on USTEP that no other student already submitted this dataset.]</span></li>
+</ul>
+<h2>5. Data Preparation</h2>
+<h3>5.1 Exploration findings (Phase 1)</h3>
+<ul>
+<li>11,370 records, 5 columns, no missing <code>text</code> or <code>target</code>.</li>
+<li><code>location</code> is missing in 3,418 records (30.06%); it is free text typed by users.</li>
+<li>147 extra copies of repeated tweet texts; 2 repeated texts have <strong>conflicting labels</strong>
+  (the same text labelled both 0 and 1).</li>
+<li>48.0% of tweets contain a URL; many tweets are truncated by Twitter with "…".</li>
+</ul>
+<figure><img src="../results/phase1/text_length_distribution.png" style="max-width:100%"><figcaption><b>Figure 3.</b> Tweet length distribution by class (Phase 1).</figcaption></figure>
+
+<h3>5.2 Cleaning decisions</h3>
+<ol>
+<li><strong>Columns:</strong> kept <code>id</code>, <code>keyword</code> (reference only), <code>text</code> (input) and <code>target</code> (label); dropped <code>location</code>
+   (30% missing and not needed for text classification).</li>
+<li><strong>Missing values:</strong> rows with missing or blank text or label would be removed – there were none.</li>
+<li><strong>Exact duplicates:</strong> if copies had the same label, one copy was kept; if copies had conflicting labels,
+   <strong>all</strong> copies were removed because the correct label is unknown.</li>
+<li><strong>Empty after cleaning:</strong> tweets containing only links, symbols, non-English script or stopwords were removed.</li>
+<li><strong>Near-duplicates:</strong> tweets that become identical after cleaning (e.g. the same headline posted with
+   different links) were treated like duplicates. Otherwise copies could fall into both the training and testing
+   sets and inflate the test score (data leakage).</li>
+</ol>
+<p class="tcap"><b>Table 4.</b> Rows removed at each cleaning step (Phase 2).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Step</th>
+<th style="text-align: right;">Rows removed</th>
+<th style="text-align: left;">Rows remaining</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Original dataset</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">11,370</td>
+</tr>
+<tr>
+<td style="text-align: left;">Remove missing / blank text or label</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: left;">11,370</td>
+</tr>
+<tr>
+<td style="text-align: left;">Remove exact duplicate tweets (145 extra copies + 4 rows of 2 texts with conflicting labels)</td>
+<td style="text-align: right;">149</td>
+<td style="text-align: left;">11,221</td>
+</tr>
+<tr>
+<td style="text-align: left;">Remove tweets with no words after cleaning</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: left;">11,213</td>
+</tr>
+<tr>
+<td style="text-align: left;">Remove near-duplicates (identical after cleaning: 393 extra copies + 41 rows of 15 conflicting texts)</td>
+<td style="text-align: right;">434</td>
+<td style="text-align: left;">10,779</td>
+</tr>
+</tbody>
+</table>
+<p><em>Consistency note:</em> Phase 1 counted <strong>147</strong> extra copies of repeated texts. Phase 2 removed
+<strong>149</strong> rows at the exact-duplicate step because, for the 2 texts with
+conflicting labels, the first copy was removed as well (145 + 4 = 149).</p>
+<figure><img src="../results/phase2/cleaning_steps.png" style="max-width:80%"><figcaption><b>Figure 4.</b> Rows remaining after each cleaning step (Phase 2).</figcaption></figure>
+
+<p>After cleaning, <strong>10,779</strong> tweets remain (Not Disaster 8,888 = 82.46%, Disaster 1,891 =
+17.54%), still well above the 5,000-record minimum. The cleaned file is
+<code>dataset/processed_tweets.csv</code> (submission name: IT4R10-Fernandez-ProcessedDataset.csv).</p>
+<div class="pagebreak"></div>
+
+<h2>6. Text Normalization</h2>
+<p>All normalization is implemented once in <code>src/preprocessing.py</code> (function <code>clean_text</code>). The <strong>same function</strong>
+is used for training and by the web application, so new tweets are processed exactly like the training data
+(verified in Phases 6 and 8).</p>
+<h3>6.1 Techniques applied and excluded</h3>
+<p class="tcap"><b>Table 5.</b> Normalization techniques, their purpose, and whether they were applied.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Technique</th>
+<th style="text-align: left;">What it does</th>
+<th style="text-align: left;">Purpose / justification</th>
+<th style="text-align: left;">Decision</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">HTML / Unicode fixing</td>
+<td style="text-align: left;"><code>&amp;amp;</code> -&gt; <code>&amp;</code>, curly quotes -&gt; plain, remove Twitter's '...' mark</td>
+<td style="text-align: left;">Makes the same character look the same everywhere</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lowercasing</td>
+<td style="text-align: left;">'Fire' -&gt; 'fire'</td>
+<td style="text-align: left;">'Fire' and 'fire' should be one feature</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">URL removal</td>
+<td style="text-align: left;">remove <code>https://t.co/...</code></td>
+<td style="text-align: left;">48.0% of tweets contain random short links with no meaning</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Mention removal</td>
+<td style="text-align: left;">remove <code>@username</code></td>
+<td style="text-align: left;">Account names do not describe an event</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Hashtag splitting</td>
+<td style="text-align: left;"><code>#earthquake</code> -&gt; <code>earthquake</code></td>
+<td style="text-align: left;">Keep the word, drop the symbol (hashtags are often key words)</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Contraction expansion</td>
+<td style="text-align: left;"><code>can't</code> -&gt; <code>can not</code></td>
+<td style="text-align: left;">Makes negation an explicit word ('not')</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Noise removal</td>
+<td style="text-align: left;">numbers, punctuation, emojis</td>
+<td style="text-align: left;">Symbols add noise; numbers rarely generalise (dates, IDs)</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Tokenization</td>
+<td style="text-align: left;">NLTK <code>TweetTokenizer</code></td>
+<td style="text-align: left;">Splits text into words; designed for tweets</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Stopword removal</td>
+<td style="text-align: left;">NLTK English list minus 10 kept words</td>
+<td style="text-align: left;">Removes very common words; KEEPS no/not/nor/up/down/out/off/over/under/against because they change meaning ('no fire', 'burn down')</td>
+<td style="text-align: left;">Applied (modified)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Lemmatization</td>
+<td style="text-align: left;">WordNet, verb then noun: 'killed' -&gt; 'kill', 'floods' -&gt; 'flood'</td>
+<td style="text-align: left;">Groups word forms into real dictionary words</td>
+<td style="text-align: left;">Applied</td>
+</tr>
+<tr>
+<td style="text-align: left;">Stemming</td>
+<td style="text-align: left;">e.g. Porter stemmer</td>
+<td style="text-align: left;">Excluded: produces non-words ('disast') that are harder to read and explain; lemmatization does the same job</td>
+<td style="text-align: left;">Excluded</td>
+</tr>
+<tr>
+<td style="text-align: left;">Spelling correction</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Excluded: slow and risky on names, slang and hashtags</td>
+<td style="text-align: left;">Excluded</td>
+</tr>
+<tr>
+<td style="text-align: left;">Keyword / location columns</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">Excluded as inputs: the web app only receives tweet text; location is 30% missing</td>
+<td style="text-align: left;">Excluded</td>
+</tr>
+</tbody>
+</table>
+<h3>6.2 Step-by-step output on a real tweet (Phase 2)</h3>
+<pre><code>original              : Fire Engulfs Ambulance Conveying Corpse of Catholic Priest’s Mother; #streetjournal https://t.co/gK6dAGKRrL
+  html_unicode_fixed    : Fire Engulfs Ambulance Conveying Corpse of Catholic Priest's Mother; #streetjournal https://t.co/gK6dAGKRrL
+  lowercased            : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal https://t.co/gk6dagkrrl
+  urls_removed          : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal  
+  mentions_removed      : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal  
+  hashtags_split        : fire engulfs ambulance conveying corpse of catholic priest's mother;  streetjournal   
+  contractions_expanded : fire engulfs ambulance conveying corpse of catholic priest mother;  streetjournal   
+  noise_removed         : fire engulfs ambulance conveying corpse of catholic priest mother streetjournal
+  tokens                : ['fire', 'engulfs', 'ambulance', 'conveying', 'corpse', 'of', 'catholic', 'priest', 'mother', 'streetjournal']
+  no_stopwords          : ['fire', 'engulfs', 'ambulance', 'conveying', 'corpse', 'catholic', 'priest', 'mother', 'streetjournal']
+  lemmatized            : ['fire', 'engulf', 'ambulance', 'convey', 'corpse', 'catholic', 'priest', 'mother', 'streetjournal']
+  clean_text            : fire engulf ambulance convey corpse catholic priest mother streetjournal
+</code></pre>
+<h3>6.3 Before and after examples</h3>
+<p class="tcap"><b>Table 6.</b> Real tweets before and after preprocessing (from results/phase2/before_after_examples.csv).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">before</th>
+<th style="text-align: left;">after</th>
+<th style="text-align: right;">target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">NWSSevereTstorm Severe Thunderstorm Warning including Clinton NC, Mount Olive NC, Brogden</td>
+<td style="text-align: left;">nwsseveretstorm severe thunderstorm warn include clinton nc mount olive nc brogden nc pm est</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">A Palestinian mother trying to protect her children from Zionists They all feel fear, terr</td>
+<td style="text-align: left;">palestinian mother try protect child zionist feel fear terror sadness fuck zionism lo</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Proceeds will go to Taal volcano eruption victims 😞💜</td>
+<td style="text-align: left;">proceed go taal volcano eruption victim</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">#1495Days Since #ZariaMassacre and the unlawful detention of Sheikh Zakzaky by the wicked</td>
+<td style="text-align: left;">day since zariamassacre unlawful detention sheikh zakzaky wicked mass murderer president</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Arsonist sets cars ablaze at dealership https://t.co/gOQvyJbpVI</td>
+<td style="text-align: left;">arsonist set car ablaze dealership</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">⏪DEGALE'S DRAMATIC DRAW!⏪ Three years ago today fought a thrilling battle with in New York</td>
+<td style="text-align: left;">degale dramatic draw three year ago today fight thrill battle new york</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<h3>6.4 Effect of normalization</h3>
+<ul>
+<li>Average words per tweet: <strong>17.33 → 9.73</strong></li>
+<li>Vocabulary size (unique words): <strong>39,478 → 16,643</strong></li>
+</ul>
+<p>A smaller, cleaner vocabulary means fewer, more meaningful features for the model.</p>
+<figure><img src="../results/phase2/top_words_after_cleaning.png" style="max-width:100%"><figcaption><b>Figure 5.</b> Most frequent words in each class after cleaning (Phase 2).</figcaption></figure>
+
+<h3>6.5 Core source code</h3>
+<p>The main pipeline function (full file in Appendix A):</p>
+<pre><code class="language-python">def preprocess_steps(text):
+    s[&quot;html_unicode_fixed&quot;] = fix_html_and_unicode(text)
+    s[&quot;lowercased&quot;] = s[&quot;html_unicode_fixed&quot;].lower()
+    s[&quot;urls_removed&quot;] = remove_urls(s[&quot;lowercased&quot;])
+    s[&quot;mentions_removed&quot;] = remove_mentions(s[&quot;urls_removed&quot;])
+    s[&quot;hashtags_split&quot;] = split_hashtags(s[&quot;mentions_removed&quot;])
+    s[&quot;contractions_expanded&quot;] = expand_contractions(s[&quot;hashtags_split&quot;])
+    s[&quot;noise_removed&quot;] = remove_noise(s[&quot;contractions_expanded&quot;])
+    s[&quot;tokens&quot;] = tokenize(s[&quot;noise_removed&quot;])
+    s[&quot;no_stopwords&quot;] = remove_stopwords(s[&quot;tokens&quot;])
+    s[&quot;lemmatized&quot;] = remove_stopwords(lemmatize(s[&quot;no_stopwords&quot;]))
+    s[&quot;clean_text&quot;] = &quot; &quot;.join(s[&quot;lemmatized&quot;])
+</code></pre>
+<p><em>(Simplified excerpt; input-type handling omitted.)</em></p>
+<h2>7. Feature Extraction</h2>
+<h3>7.1 Technique: TF-IDF</h3>
+<p>Machine learning models need numbers, not words. <strong>TF-IDF (Term Frequency – Inverse Document Frequency)</strong>
+gives each word or phrase in a tweet a weight:</p>
+<ul>
+<li><strong>TF</strong> – how often the term appears in this tweet;</li>
+<li><strong>IDF</strong> – how rare the term is across all training tweets (rare terms get higher weight).</li>
+</ul>
+<p>So a term gets a high weight when it is important in this tweet but uncommon overall (e.g. "derail"), and a low
+weight when it appears everywhere (e.g. "people"). TF-IDF was chosen over plain Bag-of-Words because it reduces
+the influence of very common words, and it works very well with linear models on short texts.</p>
+<h3>7.2 Train/test split (before fitting TF-IDF)</h3>
+<p><code>train_test_split(test_size=0.20, stratify=y, random_state=42)</code> – 80% training, 20% testing, <strong>stratified</strong> so
+both sets keep the same class proportions, with a fixed seed so the split is reproducible.</p>
+<p class="tcap"><b>Table 7.</b> Stratified train/test split (Phase 3).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Set</th>
+<th style="text-align: left;">Not Disaster</th>
+<th style="text-align: left;">Disaster</th>
+<th style="text-align: left;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Training (80%)</td>
+<td style="text-align: left;">7,110 (82.45%)</td>
+<td style="text-align: left;">1,513 (17.55%)</td>
+<td style="text-align: left;">8,623</td>
+</tr>
+<tr>
+<td style="text-align: left;">Testing (20%)</td>
+<td style="text-align: left;">1,778 (82.47%)</td>
+<td style="text-align: left;">378 (17.53%)</td>
+<td style="text-align: left;">2,156</td>
+</tr>
+<tr>
+<td style="text-align: left;">Total</td>
+<td style="text-align: left;">8,888 (82.46%)</td>
+<td style="text-align: left;">1,891 (17.54%)</td>
+<td style="text-align: left;">10,779</td>
+</tr>
+</tbody>
+</table>
+<h3>7.3 Configuration and n-gram experiment</h3>
+<p class="tcap"><b>Table 8.</b> Final TfidfVectorizer configuration.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Parameter</th>
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ngram_range</td>
+<td style="text-align: left;">(1, 2)</td>
+<td style="text-align: left;">single words and two-word phrases ('bush fire', 'set ablaze')</td>
+</tr>
+<tr>
+<td style="text-align: left;">min_df</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">ignore terms found in fewer than 2 training tweets (typos, one-off names)</td>
+</tr>
+<tr>
+<td style="text-align: left;">max_df</td>
+<td style="text-align: left;">0.95</td>
+<td style="text-align: left;">ignore terms found in more than 95% of tweets</td>
+</tr>
+<tr>
+<td style="text-align: left;">sublinear_tf</td>
+<td style="text-align: left;">True</td>
+<td style="text-align: left;">use 1 + log(tf) so repeated words do not dominate</td>
+</tr>
+<tr>
+<td style="text-align: left;">lowercase</td>
+<td style="text-align: left;">False</td>
+<td style="text-align: left;">text is already lowercased in preprocessing</td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><b>Table 9.</b> Unigrams vs unigrams + bigrams (fitted on the training set only, Phase 3).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Unigrams (1,1)</th>
+<th style="text-align: left;">Unigrams + Bigrams (1,2)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">vocabulary_size</td>
+<td style="text-align: left;">6439</td>
+<td style="text-align: left;">13221</td>
+</tr>
+<tr>
+<td style="text-align: left;">unigram_features</td>
+<td style="text-align: left;">6439</td>
+<td style="text-align: left;">6439</td>
+</tr>
+<tr>
+<td style="text-align: left;">bigram_features</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">6782</td>
+</tr>
+<tr>
+<td style="text-align: left;">train_matrix</td>
+<td style="text-align: left;">8623 x 6439</td>
+<td style="text-align: left;">8623 x 13221</td>
+</tr>
+<tr>
+<td style="text-align: left;">test_matrix</td>
+<td style="text-align: left;">2156 x 6439</td>
+<td style="text-align: left;">2156 x 13221</td>
+</tr>
+<tr>
+<td style="text-align: left;">avg_nonzero_per_tweet</td>
+<td style="text-align: left;">8.48</td>
+<td style="text-align: left;">10.7</td>
+</tr>
+<tr>
+<td style="text-align: left;">sparsity_%</td>
+<td style="text-align: left;">99.868</td>
+<td style="text-align: left;">99.919</td>
+</tr>
+</tbody>
+</table>
+<p>The final vectorizer has <strong>13,221 features</strong> (6,439 unigrams + 6,782 bigrams).
+Training matrix: 8,623 × 13,221; testing matrix: 2,156 × 13,221. The effect of bigrams on
+actual model scores was measured with cross-validation in Phase 4 (Section 9.4).</p>
+<h3>7.4 Preventing data leakage</h3>
+<p>The vectorizer was fitted with <code>fit_transform()</code> on the <strong>training text only</strong>; the test text was only
+<code>transform()</code>-ed. As evidence (Phase 3):</p>
+<ul>
+<li>If it had (wrongly) been fitted on all data, the vocabulary would contain 16,962 terms instead of
+  13,221 – <strong>3,741 terms would have leaked from the test set</strong>.</li>
+<li>12,608 of 13,221 IDF weights would have changed.</li>
+<li>No tweet appears in both sets (checked by id and by text).</li>
+</ul>
+<figure><img src="../results/phase3/top_tfidf_terms.png" style="max-width:100%"><figcaption><b>Figure 6.</b> Terms with the highest average TF-IDF weight per class (training set, Phase 3).</figcaption></figure>
+
+<div class="pagebreak"></div>
+
+<h2>8. Model Development</h2>
+<h3>8.1 Input and target</h3>
+<ul>
+<li><strong>Input feature (X):</strong> the TF-IDF vectors of <code>clean_text</code> (13,221 features)</li>
+<li><strong>Target (y):</strong> <code>target</code> (1 = Disaster, 0 = Not Disaster)</li>
+<li><strong>Training set:</strong> 8,623 tweets · <strong>Testing set:</strong> 2,156 tweets – identical for all five algorithms.</li>
+</ul>
+<h3>8.2 Algorithms and configuration</h3>
+<p class="tcap"><b>Table 10.</b> Algorithms and their configuration (Phase 4).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Algorithm</th>
+<th style="text-align: left;">Configuration (fixed before testing, not tuned on the test set)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Logistic Regression</td>
+<td style="text-align: left;">C=1.0, class_weight='balanced', max_iter=2000, random_state=42</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multinomial Naive Bayes</td>
+<td style="text-align: left;">alpha=0.1 (no class_weight option; uses class priors)</td>
+</tr>
+<tr>
+<td style="text-align: left;">Support Vector Machine (LinearSVC)</td>
+<td style="text-align: left;">C=0.5, class_weight='balanced', max_iter=5000, random_state=42</td>
+</tr>
+<tr>
+<td style="text-align: left;">Random Forest</td>
+<td style="text-align: left;">n_estimators=300, class_weight='balanced', random_state=42</td>
+</tr>
+<tr>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: left;">class_weight='balanced', random_state=42</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why <code>class_weight='balanced'</code>?</strong> Disaster tweets are only 18.6% of the data. With balanced
+weights, mistakes on the rare class cost more during training, so the model does not simply favour
+"Not Disaster". This was decided from the Phase 1 class distribution <strong>before</strong> any test results were seen.
+No hyperparameter was tuned on the test set.</p>
+<h3>8.3 Training and testing procedure</h3>
+<ol>
+<li>Load the saved TF-IDF matrices from Phase 3 (same split for every model).</li>
+<li><code>model.fit(X_train, y_train)</code> – training data only.</li>
+<li><code>model.predict(X_test)</code> – predictions on unseen test tweets.</li>
+<li>Compute metrics, classification reports and confusion matrices.</li>
+<li>Run 5-fold stratified cross-validation <strong>on the training set only</strong> (the vectorizer is re-fitted inside
+   each fold) to check stability.</li>
+<li>Save every model with joblib (<code>models/*.pkl</code>); the best model is also saved as <code>models/best_model.pkl</code>.</li>
+</ol>
+<h3>8.4 Sample actual vs predicted classifications</h3>
+<p class="tcap"><b>Table 11.</b> Ten test tweets with their actual label and the prediction of each model (Phase 4).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">tweet</th>
+<th style="text-align: left;">actual</th>
+<th style="text-align: left;">LogReg</th>
+<th style="text-align: left;">NaiveBayes</th>
+<th style="text-align: left;">LinearSVC</th>
+<th style="text-align: left;">RandomForest</th>
+<th style="text-align: left;">DecisionTree</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Abu Amrah family from #Gaza Strip have been homeless for two months af...</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">Gunmen ‘open fire on protesters in Iran’ in videos that show blood on ...</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">There was a loud bang earlier today in ngei 1 estate...sounded like a ...</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">Melbourne's air quality on Tuesday morning is at levels worse than pre...</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">Davinder Singh involved in negotiation of Kandahar flight hijack in 19...</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">Trying to help untangle the epistemological smoke that the alt-right u...</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">And drumroll its beach girl. Henry tried to keep pressure on the wound...</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">[BLINK ATTACK] Goal: 2k RTs 200 comments #KillThisLove #FaveChoreograp...</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">Yeah I personally want to see Walters there but I do see how putting M...</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+</tr>
+<tr>
+<td style="text-align: left;">4444!woot! Also. Totally panicking about crazy Agoraphobic panic girl ...</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Not Disaster</td>
+</tr>
+</tbody>
+</table>
+<h2>9. Results and Performance Evaluation</h2>
+<h3>9.1 Metrics used</h3>
+<p>For a binary problem, precision, recall and F1 are reported for the <strong>Disaster class</strong> (<code>average='binary'</code>,
+<code>pos_label=1</code>), because finding disasters is the goal and Disaster is the minority class.</p>
+<ul>
+<li><strong>Accuracy</strong> – share of all predictions that are correct.</li>
+<li><strong>Precision</strong> – of the tweets predicted as Disaster, how many really are (low = many false alarms).</li>
+<li><strong>Recall</strong> – of the real Disaster tweets, how many were found (low = many missed disasters).</li>
+<li><strong>F1-score</strong> – harmonic mean of precision and recall; high only if both are high.</li>
+</ul>
+<p>Macro F1 (average of both classes) and weighted F1 (weighted by class size) are also shown.</p>
+<h3>9.2 Comparison of the five algorithms</h3>
+<p class="tcap"><b>Table 12.</b> Model comparison on the test set (Phase 4, sorted by F1). Precision, recall and F1 are for the Disaster class.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">Rank</th>
+<th style="text-align: left;">Accuracy</th>
+<th style="text-align: left;">Precision</th>
+<th style="text-align: left;">Recall</th>
+<th style="text-align: left;">F1-score</th>
+<th style="text-align: left;">Macro F1</th>
+<th style="text-align: left;">Weighted F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Support Vector Machine (LinearSVC)</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">85.30%</td>
+<td style="text-align: left;">56.56%</td>
+<td style="text-align: left;">69.58%</td>
+<td style="text-align: left;">62.40%</td>
+<td style="text-align: left;">76.63%</td>
+<td style="text-align: left;">85.87%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Logistic Regression</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">84.32%</td>
+<td style="text-align: left;">54.02%</td>
+<td style="text-align: left;">71.16%</td>
+<td style="text-align: left;">61.42%</td>
+<td style="text-align: left;">75.79%</td>
+<td style="text-align: left;">85.12%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multinomial Naive Bayes</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: left;">88.50%</td>
+<td style="text-align: left;">78.26%</td>
+<td style="text-align: left;">47.62%</td>
+<td style="text-align: left;">59.21%</td>
+<td style="text-align: left;">76.26%</td>
+<td style="text-align: left;">87.33%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Random Forest</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">87.94%</td>
+<td style="text-align: left;">83.91%</td>
+<td style="text-align: left;">38.62%</td>
+<td style="text-align: left;">52.90%</td>
+<td style="text-align: left;">72.99%</td>
+<td style="text-align: left;">86.04%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: left;">81.26%</td>
+<td style="text-align: left;">47.15%</td>
+<td style="text-align: left;">56.88%</td>
+<td style="text-align: left;">51.56%</td>
+<td style="text-align: left;">69.97%</td>
+<td style="text-align: left;">81.93%</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="../results/phase4/model_comparison.png" style="max-width:100%"><figcaption><b>Figure 7.</b> Accuracy, precision, recall and F1 of the five models on the test set (Phase 4).</figcaption></figure>
+
+<h3>9.3 Confusion matrices</h3>
+<figure><img src="../results/phase4/confusion_matrices/all_confusion_matrices.png" style="max-width:100%"><figcaption><b>Figure 8.</b> Confusion matrices of the five models on the 2,156 test tweets (Phase 4).</figcaption></figure>
+
+<p class="tcap"><b>Table 13.</b> Confusion-matrix counts, training accuracy and training time (Phase 4).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">TP</th>
+<th style="text-align: right;">FN</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">TN</th>
+<th style="text-align: left;">Train accuracy</th>
+<th style="text-align: right;">Train time (s)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Support Vector Machine (LinearSVC)</td>
+<td style="text-align: right;">263</td>
+<td style="text-align: right;">115</td>
+<td style="text-align: right;">202</td>
+<td style="text-align: right;">1576</td>
+<td style="text-align: left;">97.34%</td>
+<td style="text-align: right;">0.09</td>
+</tr>
+<tr>
+<td style="text-align: left;">Logistic Regression</td>
+<td style="text-align: right;">269</td>
+<td style="text-align: right;">109</td>
+<td style="text-align: right;">229</td>
+<td style="text-align: right;">1549</td>
+<td style="text-align: left;">93.37%</td>
+<td style="text-align: right;">0.18</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multinomial Naive Bayes</td>
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">198</td>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">1728</td>
+<td style="text-align: left;">94.78%</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr>
+<td style="text-align: left;">Random Forest</td>
+<td style="text-align: right;">146</td>
+<td style="text-align: right;">232</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">1750</td>
+<td style="text-align: left;">99.98%</td>
+<td style="text-align: right;">46.91</td>
+</tr>
+<tr>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: right;">215</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">241</td>
+<td style="text-align: right;">1537</td>
+<td style="text-align: left;">99.98%</td>
+<td style="text-align: right;">9.75</td>
+</tr>
+</tbody>
+</table>
+<p>TP = disasters found, FN = disasters missed, FP = false alarms, TN = normal tweets correctly ignored.
+Training times vary slightly between runs. Random Forest and Decision Tree reach about 100% training accuracy
+but much lower test accuracy, a sign of <strong>overfitting</strong>.</p>
+<h3>9.4 Cross-validation and the effect of bigrams (training set only)</h3>
+<p class="tcap"><b>Table 14.</b> Mean 5-fold cross-validated F1 on the training set (Phase 4).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">Unigrams (1,1)</th>
+<th style="text-align: left;">Unigrams + bigrams (1,2)</th>
+<th style="text-align: right;">Change (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Support Vector Machine (LinearSVC)</td>
+<td style="text-align: left;">63.62%</td>
+<td style="text-align: left;">64.55%</td>
+<td style="text-align: right;">0.93</td>
+</tr>
+<tr>
+<td style="text-align: left;">Logistic Regression</td>
+<td style="text-align: left;">63.88%</td>
+<td style="text-align: left;">64.35%</td>
+<td style="text-align: right;">0.47</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multinomial Naive Bayes</td>
+<td style="text-align: left;">57.85%</td>
+<td style="text-align: left;">59.43%</td>
+<td style="text-align: right;">1.58</td>
+</tr>
+<tr>
+<td style="text-align: left;">Random Forest</td>
+<td style="text-align: left;">52.36%</td>
+<td style="text-align: left;">50.17%</td>
+<td style="text-align: right;">-2.19</td>
+</tr>
+<tr>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: left;">49.84%</td>
+<td style="text-align: left;">48.81%</td>
+<td style="text-align: right;">-1.03</td>
+</tr>
+</tbody>
+</table>
+<p>Bigrams improved the three linear/probabilistic models and slightly lowered the tree models.</p>
+<h3>9.5 Detailed evaluation of the selected model (LinearSVC, Phase 5)</h3>
+<p class="tcap"><b>Table 15.</b> Classification report of LinearSVC on the test set.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">precision</th>
+<th style="text-align: left;">recall</th>
+<th style="text-align: right;">f1-score</th>
+<th style="text-align: left;">support</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">0.9320</td>
+<td style="text-align: left;">0.8864</td>
+<td style="text-align: right;">0.9086</td>
+<td style="text-align: left;">1,778</td>
+</tr>
+<tr>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">0.5656</td>
+<td style="text-align: left;">0.6958</td>
+<td style="text-align: right;">0.624</td>
+<td style="text-align: left;">378</td>
+</tr>
+<tr>
+<td style="text-align: left;">accuracy</td>
+<td style="text-align: left;"></td>
+<td style="text-align: left;"></td>
+<td style="text-align: right;">0.853</td>
+<td style="text-align: left;">2,156</td>
+</tr>
+<tr>
+<td style="text-align: left;">macro avg</td>
+<td style="text-align: left;">0.7488</td>
+<td style="text-align: left;">0.7911</td>
+<td style="text-align: right;">0.7663</td>
+<td style="text-align: left;">2,156</td>
+</tr>
+<tr>
+<td style="text-align: left;">weighted avg</td>
+<td style="text-align: left;">0.8678</td>
+<td style="text-align: left;">0.8530</td>
+<td style="text-align: right;">0.8587</td>
+<td style="text-align: left;">2,156</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="../results/phase5/confusion_matrix_linear_svc.png" style="max-width:60%"><figcaption><b>Figure 9.</b> LinearSVC confusion matrix with the share of each actual class (Phase 5).</figcaption></figure>
+
+<ul>
+<li><strong>True Positives (263):</strong> disaster tweets correctly detected – 69.58% of the 378 disasters (recall).</li>
+<li><strong>False Negatives (115):</strong> disaster tweets <strong>missed</strong> – 30.42%.</li>
+<li><strong>False Positives (202):</strong> normal tweets wrongly flagged (<strong>false alarms</strong>) – 11.36% of 1,778 normal tweets.</li>
+<li><strong>True Negatives (1,576):</strong> normal tweets correctly ignored – 88.64%.</li>
+<li>Precision = 263 / (263 + 202) = 0.5656; Recall = 263 / (263 + 115) = 0.6958.</li>
+<li>When the model says "Not Disaster" it is correct 93.20% of the time.</li>
+</ul>
+<figure><img src="../results/phase5/decision_scores_and_pr_curve.png" style="max-width:100%"><figcaption><b>Figure 10.</b> LinearSVC decision scores per class and precision-recall curve, average precision = 0.692 (Phase 5).</figcaption></figure>
+
+<p>The precision-recall trade-off (Phase 5, for discussion only):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Threshold</th>
+<th style="text-align: right;">Precision</th>
+<th style="text-align: right;">Recall</th>
+<th style="text-align: right;">F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">-0.5</td>
+<td style="text-align: right;">0.3675</td>
+<td style="text-align: right;">0.8915</td>
+<td style="text-align: right;">0.5205</td>
+</tr>
+<tr>
+<td style="text-align: right;">-0.25</td>
+<td style="text-align: right;">0.4592</td>
+<td style="text-align: right;">0.7884</td>
+<td style="text-align: right;">0.5803</td>
+</tr>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5656</td>
+<td style="text-align: right;">0.6958</td>
+<td style="text-align: right;">0.624</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0.7138</td>
+<td style="text-align: right;">0.6005</td>
+<td style="text-align: right;">0.6523</td>
+</tr>
+<tr>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.7991</td>
+<td style="text-align: right;">0.4524</td>
+<td style="text-align: right;">0.5777</td>
+</tr>
+</tbody>
+</table>
+<p>A threshold of +0.25 would give a higher F1 on the test set, but choosing it there would be tuning on test
+data, so the deployed model keeps the default threshold of 0.</p>
+<h3>9.6 How certain is the ranking?</h3>
+<p>Using 2,000 bootstrap resamples of the test set (Phase 5):</p>
+<p class="tcap"><b>Table 16.</b> Bootstrap 95% confidence intervals of F1 and of the difference to LinearSVC.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: left;">F1 95% CI</th>
+<th style="text-align: left;">LinearSVC F1 minus model (95% CI)</th>
+<th style="text-align: left;">Bootstrap samples where LinearSVC wins</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Support Vector Machine (LinearSVC)</td>
+<td style="text-align: left;">0.5858 - 0.6610</td>
+<td style="text-align: left;">-</td>
+<td style="text-align: left;">-</td>
+</tr>
+<tr>
+<td style="text-align: left;">Logistic Regression</td>
+<td style="text-align: left;">0.5765 - 0.6508</td>
+<td style="text-align: left;">-0.0111 to +0.0301</td>
+<td style="text-align: left;">83.2%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Multinomial Naive Bayes</td>
+<td style="text-align: left;">0.5425 - 0.6348</td>
+<td style="text-align: left;">-0.0074 to +0.0735</td>
+<td style="text-align: left;">94.8%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Random Forest</td>
+<td style="text-align: left;">0.4754 - 0.5783</td>
+<td style="text-align: left;">+0.0468 to +0.1449</td>
+<td style="text-align: left;">100.0%</td>
+</tr>
+<tr>
+<td style="text-align: left;">Decision Tree</td>
+<td style="text-align: left;">0.4725 - 0.5564</td>
+<td style="text-align: left;">+0.0668 to +0.1515</td>
+<td style="text-align: left;">100.0%</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="../results/phase5/bootstrap_f1_comparison.png" style="max-width:80%"><figcaption><b>Figure 11.</b> Bootstrap distribution of F1 per model (Phase 5).</figcaption></figure>
+
+<h2>10. Best Model Selection</h2>
+<p><strong>Selected model: Support Vector Machine (LinearSVC)</strong> – saved as <code>models/best_model.pkl</code>.</p>
+<ol>
+<li><strong>Highest F1-score</strong> on the test set: <strong>62.40%</strong> (Logistic Regression 61.42%,
+   Naive Bayes 59.21%, Random Forest 52.90%, Decision Tree 51.56%).</li>
+<li><strong>Good balance:</strong> recall 69.58% (finds 263 of 378 disasters) with precision 56.56%.</li>
+<li><strong>Confirmed on training data:</strong> highest cross-validated F1 (64.55%) and the most stable
+   (standard deviation 0.98 points).</li>
+<li><strong>Fast:</strong> trains in under a second and predicts in milliseconds – suitable for a web application.</li>
+</ol>
+<p><strong>Why not accuracy?</strong> Naive Bayes (88.50%) and Random Forest (87.94%) have higher
+accuracy than LinearSVC (85.30%), but they miss 198 and 232 disasters
+respectively, compared with 115 for LinearSVC. A model that never predicts Disaster would score
+82.47% accuracy and be useless. F1 rewards finding disasters <em>and</em> avoiding false alarms.</p>
+<p><strong>Honest caveat:</strong> LinearSVC and Logistic Regression perform similarly. The F1 difference is
+0.98 points, and its bootstrap 95% interval includes zero
+(LinearSVC wins in 83.2% of resamples). LinearSVC was chosen because it ranks first on <strong>both</strong> the test
+set and cross-validation. Against Naive Bayes it wins in 94.8% of resamples (likely better, not certain);
+against Random Forest and Decision Tree it is clearly better (100% of resamples).</p>
+<div class="pagebreak"></div>
+
+<h2>11. System Integration</h2>
+<h3>11.1 Architecture</h3>
+<p class="tcap"><b>Table 17.</b> System architecture (IT414 Phase 5 requirement) and how it is implemented.</p>
+
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Function</th>
+<th>Implementation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. User interface</td>
+<td>User enters a tweet</td>
+<td><code>app/templates/index.html</code>, <code>app/static/style.css</code></td>
+</tr>
+<tr>
+<td>2. API request</td>
+<td>Text is sent to the API</td>
+<td><code>app/static/script.js</code> → <code>POST /api/predict</code> (JSON)</td>
+</tr>
+<tr>
+<td>3. Text preprocessing</td>
+<td>Normalize and transform input</td>
+<td><code>src/preprocessing.py</code> <code>clean_text()</code> + saved <code>tfidf_vectorizer.pkl</code></td>
+</tr>
+<tr>
+<td>4. Trained ML model</td>
+<td>Generate prediction</td>
+<td>saved <code>best_model.pkl</code> (LinearSVC) via <code>src/predictor.py</code></td>
+</tr>
+<tr>
+<td>5. System output</td>
+<td>Display predicted category</td>
+<td>JSON response shown as "Disaster" / "Not Disaster" with the decision score</td>
+</tr>
+</tbody>
+</table>
+<h3>11.2 API implementation (<code>app/app.py</code>, Flask)</h3>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Method</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>GET</td>
+<td>Web page</td>
+</tr>
+<tr>
+<td><code>/api/predict</code></td>
+<td>POST</td>
+<td>Body <code>{"text": "..."}</code> → prediction JSON</td>
+</tr>
+<tr>
+<td><code>/api/health</code></td>
+<td>GET</td>
+<td>Confirms the model is loaded</td>
+</tr>
+</tbody>
+</table>
+<p>The model, vectorizer and model information are loaded <strong>once</strong> when the server starts. Actual request and
+response produced by the application:</p>
+<pre><code class="language-json">POST /api/predict
+{&quot;text&quot;: &quot;Train derailed near the station this morning, several passengers injured and taken to hospital&quot;}
+
+HTTP 200
+{
+  &quot;success&quot;: true,
+  &quot;input&quot;: &quot;Train derailed near the station this morning, several passengers injured and taken to hospital&quot;,
+  &quot;label&quot;: 1,
+  &quot;label_name&quot;: &quot;Disaster&quot;,
+  &quot;is_disaster&quot;: true,
+  &quot;decision_score&quot;: 2.1655,
+  &quot;clean_text&quot;: &quot;train derail near station morning several passenger injure take hospital&quot;,
+  &quot;known_terms&quot;: [
+    &quot;derail&quot;,
+    &quot;hospital&quot;,
+    &quot;injure&quot;,
+    &quot;morning&quot;,
+    &quot;near&quot;,
+    &quot;passenger&quot;,
+    &quot;several&quot;,
+    &quot;station&quot;,
+    &quot;take&quot;,
+    &quot;take hospital&quot;,
+    &quot;train&quot;,
+    &quot;train derail&quot;
+  ],
+  &quot;model&quot;: &quot;Support Vector Machine (LinearSVC)&quot;
+}
+</code></pre>
+<pre><code class="language-json">POST /api/predict  {&quot;text&quot;: &quot;&quot;}
+HTTP 400
+{&quot;success&quot;: false, &quot;error&quot;: &quot;Please enter a tweet.&quot;}
+</code></pre>
+<p><strong>Input validation and error handling:</strong> empty or whitespace-only text, non-string values, text over 1,000
+characters, text with no meaningful words after cleaning, missing <code>text</code> field, malformed or non-JSON bodies,
+request bodies over 16 KB, wrong HTTP methods and unknown endpoints all return a clear JSON error message
+(Section 11.6). The page also checks for empty input before calling the API.</p>
+<p><strong>About the score:</strong> LinearSVC does not produce probabilities. The app shows the <strong>decision score</strong> – the signed
+distance from the decision boundary (positive = Disaster; further from 0 = more certain).</p>
+<h3>11.3 How predictions are produced (no hardcoded outputs)</h3>
+<p>The predicted label is the sign of the score <code>w·x + b</code> learned by LinearSVC. For the tweet
+<em>"Wildfire spreads near the highway, residents evacuated as firefighters battle the flames"</em> the contributions of each recognised term (TF-IDF weight × learned coefficient) are:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Term</th>
+<th style="text-align: right;">Contribution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">near</td>
+<td style="text-align: right;">0.3125</td>
+</tr>
+<tr>
+<td style="text-align: left;">wildfire</td>
+<td style="text-align: right;">0.2549</td>
+</tr>
+<tr>
+<td style="text-align: left;">firefighter</td>
+<td style="text-align: right;">0.2475</td>
+</tr>
+<tr>
+<td style="text-align: left;">highway</td>
+<td style="text-align: right;">0.2228</td>
+</tr>
+<tr>
+<td style="text-align: left;">resident evacuate</td>
+<td style="text-align: right;">0.2071</td>
+</tr>
+<tr>
+<td style="text-align: left;">evacuate</td>
+<td style="text-align: right;">0.1595</td>
+</tr>
+<tr>
+<td style="text-align: left;">flame</td>
+<td style="text-align: right;">0.0446</td>
+</tr>
+<tr>
+<td style="text-align: left;">spread</td>
+<td style="text-align: right;">0.0332</td>
+</tr>
+<tr>
+<td style="text-align: left;">resident</td>
+<td style="text-align: right;">-0.1539</td>
+</tr>
+<tr>
+<td style="text-align: left;">battle</td>
+<td style="text-align: right;">-0.1745</td>
+</tr>
+</tbody>
+</table>
+<p>Intercept -0.6115; total score <strong>+0.5423</strong> &gt; 0 → <strong>Disaster</strong>. This equals the
+value returned by <code>model.decision_function()</code> (Phase 6).</p>
+<h3>11.4 Screenshots</h3>
+<figure><img src="../results/phase8/screenshots/desktop_home.png" style="max-width:78%"><figcaption><b>Figure 12.</b> Home page (desktop, 1280 px). Screenshot captured automatically in Phase 8.</figcaption></figure>
+
+<figure><img src="../results/phase8/screenshots/desktop_disaster_result.png" style="max-width:78%"><figcaption><b>Figure 13.</b> Prediction for a disaster tweet: "Disaster", decision score +2.1655.</figcaption></figure>
+
+<figure><img src="../results/phase8/screenshots/desktop_not_disaster_result.png" style="max-width:78%"><figcaption><b>Figure 14.</b> Prediction for a non-disaster tweet with the processing details opened: "Not Disaster", score -1.1551.</figcaption></figure>
+
+<div class="figrow">
+<figure><img src="../results/phase8/screenshots/desktop_error_empty.png" style="max-width:100%"><figcaption><b>Figure 15.</b> Validation error for empty input.</figcaption></figure>
+<figure><img src="../results/phase8/screenshots/desktop_loading_state.png" style="max-width:100%"><figcaption><b>Figure 16.</b> Loading state while the API responds.</figcaption></figure>
+</div>
+
+<div class="figrow">
+<figure><img src="../results/phase8/screenshots/desktop_error_server.png" style="max-width:100%"><figcaption><b>Figure 17.</b> Server-side validation message (link and emojis only).</figcaption></figure>
+<figure><img src="../results/phase8/screenshots/mobile_result.png" style="max-width:55%"><figcaption><b>Figure 18.</b> Prediction on a mobile screen (375 px).</figcaption></figure>
+</div>
+
+<h3>11.5 Model loading verification (Phase 6)</h3>
+<p><strong>23 / 23 checks passed.</strong> The saved model and vectorizer load correctly and are compatible
+(13,221 features); preprocessing reproduces Phase 2 for all 10,779 tweets; the full pipeline reproduces the
+Phase 5 predictions for all 2,156 test tweets; invalid inputs are rejected; no file was modified.</p>
+<p class="tcap"><b>Table 18.</b> Predictions for new tweets written by hand (not in the dataset) – informal sanity check, Phase 6.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Expected (by hand)</th>
+<th style="text-align: left;">tweet</th>
+<th style="text-align: left;">prediction</th>
+<th style="text-align: right;">score</th>
+<th style="text-align: left;">agrees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">BREAKING: 6.8 magnitude earthquake strikes off the coast, buildings collapsed an</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: right;">0.9596</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Flash flood warning in effect until 9 PM. Roads underwater, residents told to ev</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: right;">0.2483</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Train derailed near the station this morning, several passengers injured and tak</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: right;">2.1655</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Wildfire spreads near the highway, residents evacuated as firefighters battle th</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: right;">0.5423</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: left;">Typhoon makes landfall, thousands displaced and power out across the province</td>
+<td style="text-align: left;">Disaster</td>
+<td style="text-align: right;">0.6807</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">This new album is absolute fire, I can't stop listening</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: right;">-0.7489</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">My exam today was a total disaster lol</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: right;">-0.7363</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Going to the beach this weekend with friends, can't wait!</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: right;">-1.1551</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Our team got crushed in the finals, what a massacre on the court</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: right;">-0.3896</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: left;">Just finished a great book about the history of volcanoes, highly recommend it</td>
+<td style="text-align: left;">Not Disaster</td>
+<td style="text-align: right;">-0.5085</td>
+<td style="text-align: left;">yes</td>
+</tr>
+</tbody>
+</table>
+<p>These examples are fairly clear-cut; the model's measured performance is the test-set F1 of 62.40%.</p>
+<h3>11.6 Application Testing (Phase 8)</h3>
+<p>All tests were run automatically by <code>src/phase8_app_testing.py</code>: API tests with real HTTP requests, browser
+tests with headless Microsoft Edge, and ML integration tests on the actual Flask application.
+<strong>Result: 65 / 65 test cases passed.</strong></p>
+<p class="tcap"><b>Table 19.</b> Test results by category.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">PASS</th>
+<th style="text-align: right;">FAIL</th>
+<th style="text-align: right;">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td style="text-align: left;">API</td>
+<td style="text-align: right;">34</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">34</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td style="text-align: left;">Performance</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="../results/phase8/testing_summary.png" style="max-width:100%"><figcaption><b>Figure 19.</b> Phase 8 test results by category and response-time distribution of 200 consecutive requests.</figcaption></figure>
+
+<p><strong>API tests.</strong></p>
+<p class="tcap"><b>Table 20.</b> API test cases and actual HTTP status codes (results/phase8/api_test_results.csv).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Test ID</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Endpoint</th>
+<th style="text-align: right;">Expected status</th>
+<th style="text-align: right;">Actual status</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">API-01</td>
+<td style="text-align: left;">GET / returns the web page</td>
+<td style="text-align: left;">GET</td>
+<td style="text-align: left;">/</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-02</td>
+<td style="text-align: left;">GET /api/health reports the loaded model</td>
+<td style="text-align: left;">GET</td>
+<td style="text-align: left;">/api/health</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-03</td>
+<td style="text-align: left;">POST /api/predict with a disaster tweet</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-04</td>
+<td style="text-align: left;">POST /api/predict with a non-disaster tweet</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-05</td>
+<td style="text-align: left;">Empty text</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-06</td>
+<td style="text-align: left;">Whitespace-only text</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-07</td>
+<td style="text-align: left;">Missing 'text' field</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-08</td>
+<td style="text-align: left;">Malformed JSON body</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-09</td>
+<td style="text-align: left;">Body is not JSON (text/plain)</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-10</td>
+<td style="text-align: left;">JSON array instead of object</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-11</td>
+<td style="text-align: left;">Non-string input (number)</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-12</td>
+<td style="text-align: left;">Non-string input (list)</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-13</td>
+<td style="text-align: left;">Non-string input (null)</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-14</td>
+<td style="text-align: left;">Input of 1,001 characters</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-15</td>
+<td style="text-align: left;">Input of exactly 1,000 characters (boundary, allowed)</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-16</td>
+<td style="text-align: left;">Only a link and emojis (nothing left after cleaning)</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-17</td>
+<td style="text-align: left;">Request body larger than 16 KB</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">413</td>
+<td style="text-align: right;">413</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-18</td>
+<td style="text-align: left;">Invalid method GET /api/predict</td>
+<td style="text-align: left;">GET</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-19</td>
+<td style="text-align: left;">Invalid method PUT /api/predict</td>
+<td style="text-align: left;">PUT</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-20</td>
+<td style="text-align: left;">Invalid method DELETE /api/predict</td>
+<td style="text-align: left;">DELETE</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-21</td>
+<td style="text-align: left;">Invalid method PATCH /api/predict</td>
+<td style="text-align: left;">PATCH</td>
+<td style="text-align: left;">/api/predict</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-22</td>
+<td style="text-align: left;">Invalid method POST /api/health</td>
+<td style="text-align: left;">POST</td>
+<td style="text-align: left;">/api/health</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: right;">405</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-23</td>
+<td style="text-align: left;">Unknown API endpoint</td>
+<td style="text-align: left;">GET</td>
+<td style="text-align: left;">/api/unknown</td>
+<td style="text-align: right;">404</td>
+<td style="text-align: right;">404</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-24</td>
+<td style="text-align: left;">Unknown page</td>
+<td style="text-align: left;">GET</td>
+<td style="text-align: left;">/does-not-exist</td>
+<td style="text-align: right;">404</td>
+<td style="text-align: right;">404</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><b>Table 21.</b> Different tweet formats sent to POST /api/predict (all accepted).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Test ID</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Actual Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">FMT-01</td>
+<td style="text-align: left;">Tweet format: ALL CAPS</td>
+<td style="text-align: left;">Disaster (0.8715); cleaned 'huge explosion chemical plant people injure'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-02</td>
+<td style="text-align: left;">Tweet format: Hashtags and mentions</td>
+<td style="text-align: left;">Disaster (0.187); cleaned 'flood emergency road close flood'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-03</td>
+<td style="text-align: left;">Tweet format: URL inside text</td>
+<td style="text-align: left;">Disaster (0.5897); cleaned 'earthquake hit region soon'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-04</td>
+<td style="text-align: left;">Tweet format: Emojis with text</td>
+<td style="text-align: left;">Disaster (0.5892); cleaned 'wildfire spread near town'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-05</td>
+<td style="text-align: left;">Tweet format: Curly apostrophes / contractions</td>
+<td style="text-align: left;">Not Disaster (-1.301); cleaned 'not safe bridge collapse not cross'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-06</td>
+<td style="text-align: left;">Tweet format: Multi-line text</td>
+<td style="text-align: left;">Disaster (0.545); cleaned 'storm update power line down stay indoors'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-07</td>
+<td style="text-align: left;">Tweet format: HTML entity</td>
+<td style="text-align: left;">Disaster (0.1506); cleaned 'fire smoke report downtown'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-08</td>
+<td style="text-align: left;">Tweet format: Very short (one word)</td>
+<td style="text-align: left;">Disaster (0.7162); cleaned 'earthquake'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-09</td>
+<td style="text-align: left;">Tweet format: Repeated punctuation</td>
+<td style="text-align: left;">Not Disaster (-0.2307); cleaned 'help flood everywhere'</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-10</td>
+<td style="text-align: left;">Tweet format: Non-English (Filipino)</td>
+<td style="text-align: left;">Not Disaster (-0.8991); cleaned 'malakas na lindol sa batangas maraming bahay ang nasira'</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Machine learning integration tests.</strong></p>
+<p class="tcap"><b>Table 22.</b> ML integration verification.</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Test ID</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Actual Result</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">ML-01</td>
+<td style="text-align: left;">App uses the saved LinearSVC model (best_model.pkl)</td>
+<td style="text-align: left;">LinearSVC, coef equal = True, intercept equal = True</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-02</td>
+<td style="text-align: left;">App uses the saved TF-IDF vectorizer (tfidf_vectorizer.pkl)</td>
+<td style="text-align: left;">vocab 13,221, same vocab = True, same idf = True, ngram (1, 2)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-03</td>
+<td style="text-align: left;">App uses the same preprocessing function as training</td>
+<td style="text-align: left;">same function object = True; module file = src\preprocessing.py</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-04</td>
+<td style="text-align: left;">API predictions for all 2,156 test tweets match the evaluated model (Phase 5)</td>
+<td style="text-align: left;">2,156 / 2,156 identical labels; API accuracy 0.8530</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-05</td>
+<td style="text-align: left;">Predictions are generated dynamically (scores differ between tweets)</td>
+<td style="text-align: left;">2,046 distinct scores out of 2,156</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-06</td>
+<td style="text-align: left;">Output changes when the model object is replaced (no hidden rules)</td>
+<td style="text-align: left;">normal [1, 0] -&gt; flipped model [0, 1] -&gt; restored [1, 0]</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-07</td>
+<td style="text-align: left;">No hardcoded disaster keywords in app.py, script.js, predictor.py</td>
+<td style="text-align: left;">none found</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-08</td>
+<td style="text-align: left;">Correct labels: 1 = 'Disaster', 0 = 'Not Disaster', label = sign of score (300 tweets)</td>
+<td style="text-align: left;">all consistent</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Functional and user interface tests</strong> (headless Edge, desktop 1280 px and mobile 375 px):</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Test ID</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">FUN-01</td>
+<td style="text-align: left;">Homepage loads with all main elements</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-02</td>
+<td style="text-align: left;">Character counter updates while typing and warns above 280</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-03</td>
+<td style="text-align: left;">Example button fills the text area</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-04</td>
+<td style="text-align: left;">Submitting a disaster tweet shows 'Disaster'</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-05</td>
+<td style="text-align: left;">Result display shows sentence, score, cleaned text and recognised terms</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-06</td>
+<td style="text-align: left;">Submitting a non-disaster tweet (with Ctrl+Enter) shows 'Not Disaster'</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-10</td>
+<td style="text-align: left;">Score meter marker is drawn at the position of the decision score</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-07</td>
+<td style="text-align: left;">Clear button empties the text area and hides the result</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-08</td>
+<td style="text-align: left;">'How it works' panel shows the 5 system stages</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-09</td>
+<td style="text-align: left;">Performance panel shows the real Phase 4 test metrics</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-01</td>
+<td style="text-align: left;">Desktop layout (1280 px wide)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-02</td>
+<td style="text-align: left;">Error message for empty input (client-side validation)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-03</td>
+<td style="text-align: left;">Server-side error message is shown on the page (link + emojis only)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-04</td>
+<td style="text-align: left;">Error message when the server cannot be reached</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-05</td>
+<td style="text-align: left;">Loading state while waiting for the API</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-06</td>
+<td style="text-align: left;">Both result types are visually distinct</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-07</td>
+<td style="text-align: left;">Mobile layout (375 px wide)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-08</td>
+<td style="text-align: left;">Prediction works and fits the screen on mobile</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Performance.</strong></p>
+<p class="tcap"><b>Table 23.</b> Measured performance (local Windows machine; values vary slightly between runs).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Measurement</th>
+<th style="text-align: left;">Actual result</th>
+<th style="text-align: left;">Target</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Application startup (process start to first successful /api/health)</td>
+<td style="text-align: left;">5.34 s</td>
+<td style="text-align: left;">&lt; 30 s</td>
+</tr>
+<tr>
+<td style="text-align: left;">200 consecutive POST /api/predict - mean</td>
+<td style="text-align: left;">19.3 ms</td>
+<td style="text-align: left;">&lt; 200 ms</td>
+</tr>
+<tr>
+<td style="text-align: left;">median / 95th percentile / max</td>
+<td style="text-align: left;">14.2 / 32.6 / 103.1 ms</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">errors</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">100 requests from 10 simultaneous users - total time</td>
+<td style="text-align: left;">0.69 s (145.0 requests/s)</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">mean / max response</td>
+<td style="text-align: left;">65.4 / 120.0 ms</td>
+<td style="text-align: left;"></td>
+</tr>
+<tr>
+<td style="text-align: left;">errors</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Problems found during testing.</strong> One test (<code>ML-07</code>) failed in the first run because the test itself matched
+the CSS class <code>is-disaster</code> rather than real keyword rules; the test was corrected. Two screenshots were first
+captured during an animation; the tests now wait for animations to finish and an extra test (<code>FUN-10</code>) checks the
+position of the score marker. No defect was found in the application or the model.</p>
+<div class="pagebreak"></div>
+
+<h2>12. Conclusion</h2>
+<h3>12.1 Findings</h3>
+<ul>
+<li>The 11,370-tweet Kaggle dataset was cleaned to 10,779 unique tweets and normalized with a documented,
+  reusable preprocessing pipeline.</li>
+<li>TF-IDF with unigrams and bigrams (13,221 features) was fitted on training data only, preventing data leakage.</li>
+<li>Of the five algorithms, <strong>LinearSVC</strong> achieved the best F1-score for the Disaster class (<strong>62.40%</strong>;
+  precision 56.56%, recall 69.58%, accuracy 85.30%), closely followed by
+  Logistic Regression (61.42%). Tree-based models overfit and performed worst.</li>
+<li>Accuracy alone was misleading: the models with the highest accuracy missed the most disasters.</li>
+<li>The model was integrated into a Flask web application whose predictions are identical to the evaluated model,
+  and the application passed 65 / 65 automated tests.</li>
+</ul>
+<h3>12.2 Limitations</h3>
+<ol>
+<li><strong>Moderate performance:</strong> F1 = 62.40%. The model misses 115 of 378 test disasters
+   (30.42%) and raises 202 false alarms.</li>
+<li><strong>English only:</strong> the model learned English words only. A Filipino tweet about an earthquake
+   ("Malakas na lindol sa Batangas…") was classified as <strong>Not Disaster</strong> (Phase 8, FMT-10), because none of its
+   words were in the training vocabulary.</li>
+<li><strong>Incorrect predictions on clear examples:</strong> <em>"It's not safe, the bridge collapsed and we can't cross"</em> was
+   predicted <strong>Not Disaster</strong> (FMT-05), and <em>"Help!!!!! Flooding everywhere??!!"</em> was predicted
+   <strong>Not Disaster</strong> (FMT-09). The word "not" is one of the strongest Not Disaster terms, so negations can mislead the model.</li>
+<li><strong>Bag-of-words:</strong> TF-IDF ignores word order and context beyond two-word phrases, so sarcasm and
+   figurative use ("this album is fire") are hard. Keywords like "volcano" and "suicide bomber" caused errors in
+   both directions (Appendix B).</li>
+<li><strong>Label noise:</strong> some dataset labels are debatable (e.g. storm warnings labelled Not Disaster, fiction labelled
+   Disaster – Appendix B). Labels were not changed.</li>
+<li><strong>Time-specific vocabulary:</strong> strong terms such as "ukrainian" and "nasa" are tied to January 2020 news events,
+   so performance may drop on future events.</li>
+<li><strong>Truncated tweets:</strong> 1,443 of 2,156 test tweets were cut off by Twitter
+   (F1 0.6203 vs 0.6324 on complete tweets – only a small effect).</li>
+<li><strong>No probability output:</strong> LinearSVC gives a decision score, not a calibrated probability.</li>
+<li><strong>Single train/test split</strong>, supported by cross-validation on the training set.</li>
+</ol>
+<h3>12.3 Recommendations</h3>
+<ol>
+<li>Tune hyperparameters and the decision threshold with cross-validation on the training set only.</li>
+<li>Add character n-grams to handle typos and hashtags; handle negation explicitly.</li>
+<li>Try contextual models (e.g. BERT) that understand word order and figurative language.</li>
+<li>Collect more labelled disaster tweets, including Filipino and Taglish tweets, for local use.</li>
+<li>Wrap LinearSVC in <code>CalibratedClassifierCV</code> to display probabilities.</li>
+<li>Deploy with a production web server (e.g. Waitress on Windows) instead of the Flask development server.</li>
+</ol>
+<h2>13. References</h2>
+<ol>
+<li>Viktor S (vstepanenko). (2020). <em>Disaster Tweets</em> (Version 3) [Data set]. Kaggle. https://www.kaggle.com/datasets/vstepanenko/disaster-tweets. License: CC0: Public Domain.</li>
+<li>Kaggle. (n.d.). <em>Natural Language Processing with Disaster Tweets</em> [Competition]. https://www.kaggle.com/competitions/nlp-getting-started</li>
+<li>Pedregosa, F., Varoquaux, G., Gramfort, A., et al. (2011). Scikit-learn: Machine learning in Python. <em>Journal of Machine Learning Research, 12</em>, 2825–2830.</li>
+<li>Bird, S., Klein, E., &amp; Loper, E. (2009). <em>Natural Language Processing with Python</em>. O'Reilly Media.</li>
+<li>Miller, G. A. (1995). WordNet: A lexical database for English. <em>Communications of the ACM, 38</em>(11), 39–41.</li>
+<li>Salton, G., &amp; Buckley, C. (1988). Term-weighting approaches in automatic text retrieval. <em>Information Processing &amp; Management, 24</em>(5), 513–523.</li>
+<li>Cortes, C., &amp; Vapnik, V. (1995). Support-vector networks. <em>Machine Learning, 20</em>(3), 273–297.</li>
+<li>Fan, R.-E., Chang, K.-W., Hsieh, C.-J., Wang, X.-R., &amp; Lin, C.-J. (2008). LIBLINEAR: A library for large linear classification. <em>Journal of Machine Learning Research, 9</em>, 1871–1874.</li>
+<li>Efron, B., &amp; Tibshirani, R. J. (1993). <em>An Introduction to the Bootstrap</em>. Chapman &amp; Hall.</li>
+<li>McKinney, W. (2010). Data structures for statistical computing in Python. <em>Proceedings of the 9th Python in Science Conference</em>, 56–61.</li>
+<li>Harris, C. R., Millman, K. J., van der Walt, S. J., et al. (2020). Array programming with NumPy. <em>Nature, 585</em>, 357–362.</li>
+<li>Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. <em>Computing in Science &amp; Engineering, 9</em>(3), 90–95.</li>
+<li>Waskom, M. L. (2021). seaborn: Statistical data visualization. <em>Journal of Open Source Software, 6</em>(60), 3021.</li>
+<li>Pallets. (n.d.). <em>Flask documentation</em>. https://flask.palletsprojects.com/</li>
+<li>Joblib developers. (n.d.). <em>Joblib documentation</em>. https://joblib.readthedocs.io/</li>
+<li>USTP. IT414 lecture resource – Text normalization. https://ustep.ustp.edu.ph/mod/resource/view.php?id=31625</li>
+<li>USTP. IT414 lecture resource – Text classification. https://ustep.ustp.edu.ph/mod/resource/view.php?id=16010</li>
+</ol>
+<p><span class="todo">[Academic integrity: the guidelines require acknowledging all external resources. If you used an AI assistant while developing this project, add an acknowledgement here, e.g. "Development was assisted by Claude (Anthropic), an AI assistant, for code generation and explanation; all results were produced by running the code." Decide and edit before submitting.]</span></p>
+<div class="pagebreak"></div>
+
+<h2>14. Appendices</h2>
+<h3>Appendix A – Source code</h3>
+<p>The complete source code is included in the submission ZIP. File index:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/phase1_inspection.py</code></td>
+<td>Phase 1 – dataset inspection and charts</td>
+</tr>
+<tr>
+<td><code>src/preprocessing.py</code></td>
+<td>Shared text normalization (training and app)</td>
+</tr>
+<tr>
+<td><code>src/phase2_preprocessing.py</code></td>
+<td>Phase 2 – cleaning and normalization of the dataset</td>
+</tr>
+<tr>
+<td><code>src/phase3_feature_extraction.py</code></td>
+<td>Phase 3 – split and TF-IDF</td>
+</tr>
+<tr>
+<td><code>src/phase4_model_training.py</code></td>
+<td>Phase 4 – training and comparison of 5 models</td>
+</tr>
+<tr>
+<td><code>src/phase5_evaluation.py</code></td>
+<td>Phase 5 – detailed evaluation of LinearSVC</td>
+</tr>
+<tr>
+<td><code>src/predictor.py</code></td>
+<td>Loads the saved model and predicts (used by the app)</td>
+</tr>
+<tr>
+<td><code>src/phase6_model_verification.py</code></td>
+<td>Phase 6 – saving/loading verification</td>
+</tr>
+<tr>
+<td><code>src/phase8_app_testing.py</code></td>
+<td>Phase 8 – automated application tests</td>
+</tr>
+<tr>
+<td><code>src/consistency_check.py</code>, <code>src/build_documentation.py</code></td>
+<td>Cross-phase check and this document</td>
+</tr>
+<tr>
+<td><code>app/app.py</code>, <code>app/templates/index.html</code>, <code>app/static/style.css</code>, <code>app/static/script.js</code></td>
+<td>Flask web application</td>
+</tr>
+</tbody>
+</table>
+<p><strong>A.1 <code>src/preprocessing.py</code></strong></p>
+<pre><code class="language-python">&quot;&quot;&quot;
+SHARED TEXT PREPROCESSING MODULE
+IT414 Final Project: Disaster Tweet Classification
+
+This ONE file is used by:
+  - Phase 2 (cleaning the dataset for training), and
+  - the Flask web app (cleaning a new tweet typed by the user).
+Using the exact same function in both places guarantees that new input is
+&quot;normalized and transformed consistently with training&quot; (IT414 rubric).
+
+Pipeline order (each step is explained in its function):
+  1. fix_html_and_unicode  - &quot;&amp;amp;&quot; -&gt; &quot;&amp;&quot;, fancy quotes -&gt; plain quotes
+  2. lowercase
+  3. remove_urls           - delete http/https/www links
+  4. remove_mentions       - delete @usernames
+  5. split_hashtags        - &quot;#Earthquake&quot; -&gt; &quot;earthquake&quot; (keep the word!)
+  6. expand_contractions   - &quot;can't&quot; -&gt; &quot;can not&quot;, &quot;it's&quot; -&gt; &quot;it is&quot;
+  7. remove_noise          - numbers, punctuation, emojis, other symbols
+  8. tokenize              - NLTK TweetTokenizer -&gt; list of words
+  9. remove_stopwords      - drop &quot;the&quot;, &quot;is&quot;, &quot;and&quot;... but KEEP negations
+ 10. lemmatize             - &quot;floods&quot; -&gt; &quot;flood&quot;, &quot;killed&quot; -&gt; &quot;kill&quot;
+&quot;&quot;&quot;
+
+import html
+import re
+
+from nltk.corpus import stopwords
+from nltk.stem import WordNetLemmatizer
+from nltk.tokenize import TweetTokenizer
+
+# ---------------------------------------------------------------------------
+# Contraction dictionary (written by hand so no extra library is needed).
+# Apostrophes are normalised to &quot;'&quot; before this is used.
+# ---------------------------------------------------------------------------
+CONTRACTIONS = {
+    &quot;won't&quot;: &quot;will not&quot;, &quot;can't&quot;: &quot;can not&quot;, &quot;cannot&quot;: &quot;can not&quot;, &quot;shan't&quot;: &quot;shall not&quot;,
+    &quot;ain't&quot;: &quot;is not&quot;, &quot;let's&quot;: &quot;let us&quot;, &quot;y'all&quot;: &quot;you all&quot;,
+    &quot;i'm&quot;: &quot;i am&quot;, &quot;i've&quot;: &quot;i have&quot;, &quot;i'll&quot;: &quot;i will&quot;, &quot;i'd&quot;: &quot;i would&quot;,
+    &quot;you're&quot;: &quot;you are&quot;, &quot;you've&quot;: &quot;you have&quot;, &quot;you'll&quot;: &quot;you will&quot;, &quot;you'd&quot;: &quot;you would&quot;,
+    &quot;he's&quot;: &quot;he is&quot;, &quot;he'll&quot;: &quot;he will&quot;, &quot;he'd&quot;: &quot;he would&quot;,
+    &quot;she's&quot;: &quot;she is&quot;, &quot;she'll&quot;: &quot;she will&quot;, &quot;she'd&quot;: &quot;she would&quot;,
+    &quot;it's&quot;: &quot;it is&quot;, &quot;it'll&quot;: &quot;it will&quot;, &quot;it'd&quot;: &quot;it would&quot;,
+    &quot;we're&quot;: &quot;we are&quot;, &quot;we've&quot;: &quot;we have&quot;, &quot;we'll&quot;: &quot;we will&quot;, &quot;we'd&quot;: &quot;we would&quot;,
+    &quot;they're&quot;: &quot;they are&quot;, &quot;they've&quot;: &quot;they have&quot;, &quot;they'll&quot;: &quot;they will&quot;, &quot;they'd&quot;: &quot;they would&quot;,
+    &quot;that's&quot;: &quot;that is&quot;, &quot;there's&quot;: &quot;there is&quot;, &quot;here's&quot;: &quot;here is&quot;,
+    &quot;what's&quot;: &quot;what is&quot;, &quot;who's&quot;: &quot;who is&quot;, &quot;where's&quot;: &quot;where is&quot;, &quot;how's&quot;: &quot;how is&quot;,
+    &quot;isn't&quot;: &quot;is not&quot;, &quot;aren't&quot;: &quot;are not&quot;, &quot;wasn't&quot;: &quot;was not&quot;, &quot;weren't&quot;: &quot;were not&quot;,
+    &quot;don't&quot;: &quot;do not&quot;, &quot;doesn't&quot;: &quot;does not&quot;, &quot;didn't&quot;: &quot;did not&quot;,
+    &quot;hasn't&quot;: &quot;has not&quot;, &quot;haven't&quot;: &quot;have not&quot;, &quot;hadn't&quot;: &quot;had not&quot;,
+    &quot;wouldn't&quot;: &quot;would not&quot;, &quot;shouldn't&quot;: &quot;should not&quot;, &quot;couldn't&quot;: &quot;could not&quot;,
+    &quot;mustn't&quot;: &quot;must not&quot;, &quot;needn't&quot;: &quot;need not&quot;,
+    # common apostrophe-less spellings on Twitter
+    &quot;dont&quot;: &quot;do not&quot;, &quot;doesnt&quot;: &quot;does not&quot;, &quot;didnt&quot;: &quot;did not&quot;, &quot;cant&quot;: &quot;can not&quot;,
+    &quot;wont&quot;: &quot;will not&quot;, &quot;isnt&quot;: &quot;is not&quot;, &quot;wasnt&quot;: &quot;was not&quot;, &quot;im&quot;: &quot;i am&quot;,
+}
+_CONTRACTION_RE = re.compile(
+    r&quot;\b(&quot; + &quot;|&quot;.join(re.escape(k) for k in sorted(CONTRACTIONS, key=len, reverse=True)) + r&quot;)\b&quot;
+)
+# Remaining possessive &quot;'s&quot; (e.g. &quot;nigeria's&quot;) -&gt; drop it
+_POSSESSIVE_RE = re.compile(r&quot;'s\b&quot;)
+
+# ---------------------------------------------------------------------------
+# Stopwords: NLTK English list MINUS words that can change the meaning.
+# &quot;not&quot;/&quot;no&quot;/&quot;nor&quot; flip meaning (&quot;no fire&quot; vs &quot;fire&quot;), so we keep them.
+# ---------------------------------------------------------------------------
+KEEP_WORDS = {&quot;no&quot;, &quot;not&quot;, &quot;nor&quot;, &quot;against&quot;, &quot;off&quot;, &quot;down&quot;, &quot;out&quot;, &quot;over&quot;, &quot;under&quot;, &quot;up&quot;}
+STOPWORDS = set(stopwords.words(&quot;english&quot;)) - KEEP_WORDS
+
+_tokenizer = TweetTokenizer(preserve_case=False, reduce_len=True, strip_handles=True)
+_lemmatizer = WordNetLemmatizer()
+
+_URL_RE = re.compile(r&quot;(https?://\S+|www\.\S+)&quot;)
+_MENTION_RE = re.compile(r&quot;@\w+&quot;)
+_HASHTAG_RE = re.compile(r&quot;#(\w+)&quot;)
+_NON_LETTER_RE = re.compile(r&quot;[^a-z\s]&quot;)   # anything that is not a-z or whitespace
+_SPACES_RE = re.compile(r&quot;\s+&quot;)
+
+
+# ---------------------------------------------------------------------------
+# Individual steps
+# ---------------------------------------------------------------------------
+def fix_html_and_unicode(text):
+    &quot;&quot;&quot;Turn HTML entities into characters and normalise curly quotes/apostrophes.&quot;&quot;&quot;
+    text = html.unescape(text)                       # &quot;&amp;amp;&quot; -&gt; &quot;&amp;&quot;
+    text = text.replace(&quot;’&quot;, &quot;'&quot;).replace(&quot;‘&quot;, &quot;'&quot;)   # ’ ‘ -&gt; '
+    text = text.replace(&quot;“&quot;, '&quot;').replace(&quot;”&quot;, '&quot;')   # “ ” -&gt; &quot;
+    text = text.replace(&quot;…&quot;, &quot; &quot;)               # &quot;…&quot; (Twitter truncation mark)
+    return text
+
+
+def remove_urls(text):
+    &quot;&quot;&quot;Links (t.co/...) are random codes that carry no meaning for the class.&quot;&quot;&quot;
+    return _URL_RE.sub(&quot; &quot;, text)
+
+
+def remove_mentions(text):
+    &quot;&quot;&quot;@usernames are names of accounts, not words describing an event.&quot;&quot;&quot;
+    return _MENTION_RE.sub(&quot; &quot;, text)
+
+
+def split_hashtags(text):
+    &quot;&quot;&quot;Keep the word inside a hashtag: '#earthquake' is a very useful word.&quot;&quot;&quot;
+    return _HASHTAG_RE.sub(r&quot; \1 &quot;, text)
+
+
+def expand_contractions(text):
+    &quot;&quot;&quot;'can't' -&gt; 'can not' so negations become the separate word 'not'.&quot;&quot;&quot;
+    text = _CONTRACTION_RE.sub(lambda m: CONTRACTIONS[m.group(0)], text)
+    return _POSSESSIVE_RE.sub(&quot;&quot;, text)
+
+
+def remove_noise(text):
+    &quot;&quot;&quot;Remove numbers, punctuation, emojis and any other non-letter symbols.&quot;&quot;&quot;
+    text = text.replace(&quot;_&quot;, &quot; &quot;)
+    text = _NON_LETTER_RE.sub(&quot; &quot;, text)
+    return _SPACES_RE.sub(&quot; &quot;, text).strip()
+
+
+def tokenize(text):
+    &quot;&quot;&quot;Split the sentence into a list of word tokens (TweetTokenizer is built for tweets).&quot;&quot;&quot;
+    return _tokenizer.tokenize(text)
+
+
+def remove_stopwords(tokens):
+    &quot;&quot;&quot;Drop very common words that appear in every tweet; also drop 1-letter leftovers.&quot;&quot;&quot;
+    return [t for t in tokens if t not in STOPWORDS and len(t) &gt; 1]
+
+
+def lemmatize(tokens):
+    &quot;&quot;&quot;Reduce words to their dictionary form.
+    Verb pass first ('killed'-&gt;'kill', 'burning'-&gt;'burn'), then noun pass
+    ('floods'-&gt;'flood'). Verb-first avoids the WordNet quirk 'was'-&gt;'wa'.&quot;&quot;&quot;
+    out = []
+    for t in tokens:
+        lemma = _lemmatizer.lemmatize(t, pos=&quot;v&quot;)
+        lemma = _lemmatizer.lemmatize(lemma, pos=&quot;n&quot;)
+        out.append(lemma)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Full pipeline
+# ---------------------------------------------------------------------------
+def preprocess_steps(text):
+    &quot;&quot;&quot;Run every step and return a dict of intermediate outputs (for reports).&quot;&quot;&quot;
+    if not isinstance(text, str):
+        text = &quot;&quot; if text is None else str(text)
+    s = {&quot;original&quot;: text}
+    s[&quot;html_unicode_fixed&quot;] = fix_html_and_unicode(text)
+    s[&quot;lowercased&quot;] = s[&quot;html_unicode_fixed&quot;].lower()
+    s[&quot;urls_removed&quot;] = remove_urls(s[&quot;lowercased&quot;])
+    s[&quot;mentions_removed&quot;] = remove_mentions(s[&quot;urls_removed&quot;])
+    s[&quot;hashtags_split&quot;] = split_hashtags(s[&quot;mentions_removed&quot;])
+    s[&quot;contractions_expanded&quot;] = expand_contractions(s[&quot;hashtags_split&quot;])
+    s[&quot;noise_removed&quot;] = remove_noise(s[&quot;contractions_expanded&quot;])
+    s[&quot;tokens&quot;] = tokenize(s[&quot;noise_removed&quot;])
+    s[&quot;no_stopwords&quot;] = remove_stopwords(s[&quot;tokens&quot;])
+    # Lemmatizing can create a stopword or 1-letter word ('uss' -&gt; 'us'), so filter again.
+    s[&quot;lemmatized&quot;] = remove_stopwords(lemmatize(s[&quot;no_stopwords&quot;]))
+    s[&quot;clean_text&quot;] = &quot; &quot;.join(s[&quot;lemmatized&quot;])
+    return s
+
+
+def clean_text(text):
+    &quot;&quot;&quot;Main function: raw tweet -&gt; cleaned string ready for the TF-IDF vectorizer.&quot;&quot;&quot;
+    return preprocess_steps(text)[&quot;clean_text&quot;]
+
+
+if __name__ == &quot;__main__&quot;:
+    demo = &quot;BREAKING: Huge #earthquake hits Japan!! 7.1 magnitude, buildings can't stand &amp;amp; people are trapped… https://t.co/abc123 @NHK&quot;
+    for k, v in preprocess_steps(demo).items():
+        print(f&quot;{k:22}: {v}&quot;)
+</code></pre>
+<p><strong>A.2 <code>src/predictor.py</code></strong></p>
+<pre><code class="language-python">&quot;&quot;&quot;
+PREDICTOR - loads the saved model and makes predictions for new tweets.
+IT414 Final Project: Disaster Tweet Classification
+
+Used by the Flask app (app/app.py) and verified in Phase 6.
+The prediction pipeline is exactly the one used in training:
+
+    raw tweet --&gt; preprocessing.clean_text()        (same code as Phase 2)
+              --&gt; tfidf_vectorizer.transform()      (vectorizer fitted in Phase 3)
+              --&gt; best_model.predict()              (LinearSVC trained in Phase 4)
+
+Nothing is hardcoded: every label comes from the saved model.
+&quot;&quot;&quot;
+
+import json
+import sys
+from pathlib import Path
+
+import joblib
+
+SRC_DIR = Path(__file__).resolve().parent
+ROOT = SRC_DIR.parent
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+from preprocessing import clean_text  # noqa: E402
+
+MODELS_DIR = ROOT / &quot;models&quot;
+MAX_CHARS = 1000   # tweets are at most 280 characters; anything far longer is rejected
+
+
+class InvalidTweetError(ValueError):
+    &quot;&quot;&quot;Raised when the input cannot be classified (wrong type, empty, too long, no words).&quot;&quot;&quot;
+
+
+class DisasterPredictor:
+    def __init__(self, models_dir=MODELS_DIR):
+        models_dir = Path(models_dir)
+        self.model = joblib.load(models_dir / &quot;best_model.pkl&quot;)
+        self.vectorizer = joblib.load(models_dir / &quot;tfidf_vectorizer.pkl&quot;)
+        self.info = json.loads((models_dir / &quot;best_model_info.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+        self.labels = {int(k): v for k, v in self.info[&quot;labels&quot;].items()}
+        self.feature_names = self.vectorizer.get_feature_names_out()
+        n_vocab = len(self.feature_names)
+        if self.model.n_features_in_ != n_vocab:
+            raise RuntimeError(f&quot;Model expects {self.model.n_features_in_} features but the &quot;
+                               f&quot;vectorizer produces {n_vocab}. Files do not belong together.&quot;)
+
+    @property
+    def model_name(self):
+        return self.info[&quot;best_model_name&quot;]
+
+    def validate(self, text):
+        &quot;&quot;&quot;Return the stripped text, or raise InvalidTweetError with a user-friendly message.&quot;&quot;&quot;
+        if text is None:
+            raise InvalidTweetError(&quot;Please enter a tweet.&quot;)
+        if not isinstance(text, str):
+            raise InvalidTweetError(&quot;The tweet must be text.&quot;)
+        text = text.strip()
+        if not text:
+            raise InvalidTweetError(&quot;Please enter a tweet.&quot;)
+        if len(text) &gt; MAX_CHARS:
+            raise InvalidTweetError(f&quot;The tweet is too long ({len(text)} characters). &quot;
+                                    f&quot;Maximum is {MAX_CHARS}.&quot;)
+        return text
+
+    def predict(self, text):
+        &quot;&quot;&quot;Classify one tweet. Returns a dict; raises InvalidTweetError for bad input.&quot;&quot;&quot;
+        text = self.validate(text)
+        cleaned = clean_text(text)
+        if not cleaned:
+            raise InvalidTweetError(&quot;The tweet has no meaningful words after cleaning &quot;
+                                    &quot;(only links, mentions, numbers, emojis or very common words).&quot;)
+        features = self.vectorizer.transform([cleaned])
+        known_terms = sorted(self.feature_names[i] for i in features.indices)
+        label = int(self.model.predict(features)[0])
+        score = float(self.model.decision_function(features)[0])
+        return {
+            &quot;label&quot;: label,
+            &quot;label_name&quot;: self.labels[label],
+            &quot;is_disaster&quot;: label == 1,
+            &quot;decision_score&quot;: round(score, 4),
+            &quot;clean_text&quot;: cleaned,
+            &quot;known_terms&quot;: known_terms,          # words/phrases the model recognised
+            &quot;model&quot;: self.model_name,
+        }
+
+
+if __name__ == &quot;__main__&quot;:
+    # Usage: python src/predictor.py &quot;your tweet here&quot;
+    p = DisasterPredictor()
+    tweet = &quot; &quot;.join(sys.argv[1:]) or input(&quot;Tweet: &quot;)
+    try:
+        print(p.predict(tweet))
+    except InvalidTweetError as e:
+        print(&quot;Invalid input:&quot;, e)
+</code></pre>
+<p><strong>A.3 <code>app/app.py</code></strong></p>
+<pre><code class="language-python">&quot;&quot;&quot;
+FLASK WEB APPLICATION - Disaster Tweet Classifier
+IT414 Final Project: Disaster Tweet Classification Using NLP and Machine Learning
+
+System architecture (IT414 Phase 5 requirement):
+  1. User interface   - templates/index.html: the user types a tweet
+  2. API request      - static/script.js sends it to POST /api/predict as JSON
+  3. Preprocessing    - src/preprocessing.py clean_text() (same code used in training)
+  4. Trained ML model - TF-IDF vectorizer + LinearSVC loaded from models/
+  5. System output    - the predicted category is returned as JSON and shown on the page
+
+Endpoints:
+  GET  /              web page
+  POST /api/predict   {&quot;text&quot;: &quot;...&quot;} -&gt; prediction JSON
+  GET  /api/health    model status
+
+Run from the project root folder:
+    python app/app.py
+then open http://127.0.0.1:5000
+&quot;&quot;&quot;
+
+import logging
+import os
+import sys
+from pathlib import Path
+
+from flask import Flask, jsonify, render_template, request
+from werkzeug.exceptions import HTTPException
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / &quot;src&quot;))
+from predictor import MAX_CHARS, DisasterPredictor, InvalidTweetError  # noqa: E402
+
+logging.basicConfig(level=logging.INFO, format=&quot;%(asctime)s %(levelname)s %(message)s&quot;)
+log = logging.getLogger(&quot;disaster-app&quot;)
+
+app = Flask(__name__)
+app.config[&quot;MAX_CONTENT_LENGTH&quot;] = 16 * 1024   # reject request bodies larger than 16 KB
+app.json.sort_keys = False
+
+# Load the saved model, vectorizer and model info ONCE when the server starts.
+predictor = DisasterPredictor()
+log.info(&quot;Loaded model: %s (%d TF-IDF features)&quot;, predictor.model_name, len(predictor.feature_names))
+
+
+def error_response(message, status):
+    return jsonify({&quot;success&quot;: False, &quot;error&quot;: message}), status
+
+
+@app.route(&quot;/&quot;)
+def index():
+    return render_template(&quot;index.html&quot;,
+                           model_name=predictor.model_name,
+                           metrics=predictor.info[&quot;test_metrics&quot;],
+                           max_chars=MAX_CHARS)
+
+
+@app.route(&quot;/api/health&quot;, methods=[&quot;GET&quot;])
+def health():
+    return jsonify({
+        &quot;status&quot;: &quot;ok&quot;,
+        &quot;model&quot;: predictor.model_name,
+        &quot;features&quot;: len(predictor.feature_names),
+        &quot;labels&quot;: predictor.labels,
+    })
+
+
+@app.route(&quot;/api/predict&quot;, methods=[&quot;POST&quot;])
+def predict():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or &quot;text&quot; not in data:
+        return error_response('Send JSON like {&quot;text&quot;: &quot;your tweet&quot;}.', 400)
+    try:
+        result = predictor.predict(data[&quot;text&quot;])
+    except InvalidTweetError as e:
+        return error_response(str(e), 400)
+    log.info(&quot;Prediction: %s (score %+.4f)&quot;, result[&quot;label_name&quot;], result[&quot;decision_score&quot;])
+    return jsonify({&quot;success&quot;: True, &quot;input&quot;: data[&quot;text&quot;].strip(), **result})
+
+
+# ---------------------------------------------------------------------------
+# Error handling: API routes always answer with JSON, never an HTML error page
+# ---------------------------------------------------------------------------
+@app.errorhandler(HTTPException)
+def handle_http_error(e):
+    if request.path.startswith(&quot;/api/&quot;):
+        messages = {404: &quot;API endpoint not found.&quot;,
+                    405: &quot;Method not allowed. Use POST for /api/predict.&quot;,
+                    413: &quot;Request is too large.&quot;}
+        return error_response(messages.get(e.code, e.description), e.code)
+    return e
+
+
+@app.errorhandler(Exception)
+def handle_unexpected_error(e):
+    log.exception(&quot;Unexpected error&quot;)
+    if request.path.startswith(&quot;/api/&quot;):
+        return error_response(&quot;Something went wrong on the server. Please try again.&quot;, 500)
+    return &quot;Internal server error&quot;, 500
+
+
+if __name__ == &quot;__main__&quot;:
+    port = int(os.environ.get(&quot;PORT&quot;, 5000))   # tests run the app on a different port
+    print(f&quot;\n  Disaster Tweet Classifier running at http://127.0.0.1:{port}  (press CTRL+C to stop)\n&quot;)
+    app.run(host=&quot;127.0.0.1&quot;, port=port, debug=False)
+</code></pre>
+<h3>Appendix B – Additional outputs</h3>
+<p class="tcap"><b>Table 24.</b> Most confident false alarms of LinearSVC (actual Not Disaster, predicted Disaster).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">keyword</th>
+<th style="text-align: left;">text</th>
+<th style="text-align: right;">decision_score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">collision</td>
+<td style="text-align: left;">Willows Collision https://t.co/sgfbJ65ehU #slider</td>
+<td style="text-align: right;">1.631</td>
+</tr>
+<tr>
+<td style="text-align: left;">crash</td>
+<td style="text-align: left;">. "killed" a Nigerian Nigerian Dauda Onoruoiza on Ukrainian plane with #FakeNews htt…</td>
+<td style="text-align: right;">1.36</td>
+</tr>
+<tr>
+<td style="text-align: left;">earthquake</td>
+<td style="text-align: left;">Puerto Rico - Earthquake 🌋 South Korea - Bush fire 🔥 Mexico volcano erupting 🌋 Guatemala volcan</td>
+<td style="text-align: right;">1.324</td>
+</tr>
+<tr>
+<td style="text-align: left;">earthquake</td>
+<td style="text-align: left;">Puerto Rico - Earthquake 🌋 South Korea - Bush fire 🔥 Mexico volcano erupting 🌋 Guatemala volcan</td>
+<td style="text-align: right;">1.255</td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><b>Table 25.</b> Most confident missed disasters of LinearSVC (actual Disaster, predicted Not Disaster).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">keyword</th>
+<th style="text-align: left;">text</th>
+<th style="text-align: right;">decision_score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">apocalypse</td>
+<td style="text-align: left;">Day 9: Post-apocalyptic Lance really wants to share everything with his best buddy, but the apo</td>
+<td style="text-align: right;">-1.447</td>
+</tr>
+<tr>
+<td style="text-align: left;">bombed</td>
+<td style="text-align: left;">---------- Oct 2033 ---------- United States of America has bombed Kiribati 84 Countries left 🇺</td>
+<td style="text-align: right;">-1.245</td>
+</tr>
+<tr>
+<td style="text-align: left;">wreck</td>
+<td style="text-align: left;">Every rivet on PAF F16s is carefully scrutinized by US and that's where the problem happened. P</td>
+<td style="text-align: right;">-1.228</td>
+</tr>
+<tr>
+<td style="text-align: left;">war zone</td>
+<td style="text-align: left;">Sweden is a war zone. They have multiple bombs going off every day all around the country. Here</td>
+<td style="text-align: right;">-1.17</td>
+</tr>
+</tbody>
+</table>
+<p class="tcap"><b>Table 26.</b> Keywords with the most LinearSVC errors (keywords with at least 8 test tweets).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"></th>
+<th style="text-align: right;">tweets</th>
+<th style="text-align: right;">FP</th>
+<th style="text-align: right;">FN</th>
+<th style="text-align: right;">errors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">volcano</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td style="text-align: left;">violent storm</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td style="text-align: left;">razed</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: left;">displaced</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td style="text-align: left;">suicide bomber</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td style="text-align: left;">derailment</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;">oil spill</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td style="text-align: left;">fatalities</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="../results/phase5/top_coefficients.png" style="max-width:100%"><figcaption><b>Figure 20.</b> Terms with the largest LinearSVC coefficients (Phase 5).</figcaption></figure>
+
+<figure><img src="../results/phase4/ngram_cv_comparison.png" style="max-width:80%"><figcaption><b>Figure 21.</b> Effect of bigrams on cross-validated F1 (training set, Phase 4).</figcaption></figure>
+
+<figure><img src="../results/phase3/train_test_distribution.png" style="max-width:65%"><figcaption><b>Figure 22.</b> Class distribution of the training and testing sets (Phase 3).</figcaption></figure>
+
+<figure><img src="../results/phase8/screenshots/mobile_home.png" style="max-width:35%"><figcaption><b>Figure 23.</b> Home page on a mobile screen (Phase 8).</figcaption></figure>
+
+<p class="tcap"><b>Table 27.</b> All Phase 8 test cases (details in results/phase8/test_cases.csv).</p>
+
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Test ID</th>
+<th style="text-align: left;">Category</th>
+<th style="text-align: left;">Description</th>
+<th style="text-align: left;">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">API-01</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">GET / returns the web page</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-02</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">GET /api/health reports the loaded model</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-03</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">POST /api/predict with a disaster tweet</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-04</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">POST /api/predict with a non-disaster tweet</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-05</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Empty text</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-06</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Whitespace-only text</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-07</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Missing 'text' field</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-08</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Malformed JSON body</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-09</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Body is not JSON (text/plain)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-10</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">JSON array instead of object</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-11</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Non-string input (number)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-12</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Non-string input (list)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-13</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Non-string input (null)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-14</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Input of 1,001 characters</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-15</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Input of exactly 1,000 characters (boundary, allowed)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-16</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Only a link and emojis (nothing left after cleaning)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-17</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Request body larger than 16 KB</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-18</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Invalid method GET /api/predict</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-19</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Invalid method PUT /api/predict</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-20</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Invalid method DELETE /api/predict</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-21</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Invalid method PATCH /api/predict</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-22</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Invalid method POST /api/health</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-23</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Unknown API endpoint</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">API-24</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Unknown page</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-01</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: ALL CAPS</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-02</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: Hashtags and mentions</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-03</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: URL inside text</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-04</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: Emojis with text</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-05</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: Curly apostrophes / contractions</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-06</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: Multi-line text</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-07</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: HTML entity</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-08</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: Very short (one word)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-09</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: Repeated punctuation</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FMT-10</td>
+<td style="text-align: left;">API</td>
+<td style="text-align: left;">Tweet format: Non-English (Filipino)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-01</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">App uses the saved LinearSVC model (best_model.pkl)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-02</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">App uses the saved TF-IDF vectorizer (tfidf_vectorizer.pkl)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-03</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">App uses the same preprocessing function as training</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-04</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">API predictions for all 2,156 test tweets match the evaluated model (Phase 5)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-05</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">Predictions are generated dynamically (scores differ between tweets)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-06</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">Output changes when the model object is replaced (no hidden rules)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-07</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">No hardcoded disaster keywords in app.py, script.js, predictor.py</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">ML-08</td>
+<td style="text-align: left;">ML</td>
+<td style="text-align: left;">Correct labels: 1 = 'Disaster', 0 = 'Not Disaster', label = sign of score (300 tweets)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-01</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Homepage loads with all main elements</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-02</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Character counter updates while typing and warns above 280</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-03</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Example button fills the text area</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-04</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Submitting a disaster tweet shows 'Disaster'</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-05</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Result display shows sentence, score, cleaned text and recognised terms</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-06</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Submitting a non-disaster tweet (with Ctrl+Enter) shows 'Not Disaster'</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-10</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Score meter marker is drawn at the position of the decision score</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-07</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Clear button empties the text area and hides the result</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-08</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">'How it works' panel shows the 5 system stages</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">FUN-09</td>
+<td style="text-align: left;">Functional</td>
+<td style="text-align: left;">Performance panel shows the real Phase 4 test metrics</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-01</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Desktop layout (1280 px wide)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-02</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Error message for empty input (client-side validation)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-03</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Server-side error message is shown on the page (link + emojis only)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-04</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Error message when the server cannot be reached</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-05</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Loading state while waiting for the API</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-06</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Both result types are visually distinct</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-07</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Mobile layout (375 px wide)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">UI-08</td>
+<td style="text-align: left;">UI</td>
+<td style="text-align: left;">Prediction works and fits the screen on mobile</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">PERF-01</td>
+<td style="text-align: left;">Performance</td>
+<td style="text-align: left;">Application startup time (process start -&gt; /api/health OK)</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">PERF-02</td>
+<td style="text-align: left;">Performance</td>
+<td style="text-align: left;">200 consecutive prediction requests - average response time</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">PERF-03</td>
+<td style="text-align: left;">Performance</td>
+<td style="text-align: left;">200 consecutive requests - failures</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">PERF-04</td>
+<td style="text-align: left;">Performance</td>
+<td style="text-align: left;">100 requests sent by 10 users at the same time</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+<tr>
+<td style="text-align: left;">PERF-05</td>
+<td style="text-align: left;">Performance</td>
+<td style="text-align: left;">Server still healthy after all tests</td>
+<td style="text-align: left;">PASS</td>
+</tr>
+</tbody>
+</table>
+<h3>Appendix C – Software environment</h3>
+<p>Python 3.13.9 on Windows 11; pandas 2.3.3, numpy 2.3.5, scikit-learn 1.7.2, nltk 3.9.2, matplotlib 3.10.6, seaborn 0.13.2, flask 3.1.2, joblib 1.5.2, requests 2.32.5, websocket-client 1.8.0.</p>
+<h3>Appendix D – How to run</h3>
+<pre><code>pip install -r requirements.txt
+python -c &quot;import nltk; nltk.download('stopwords'); nltk.download('wordnet'); nltk.download('omw-1.4')&quot;
+python src/phase1_inspection.py          (and phases 2-6 in order)
+python app/app.py                        then open http://127.0.0.1:5000
+python src/phase8_app_testing.py         automated tests
+</code></pre>
+<h3>Appendix E – Video presentation</h3>
+<p>Google Drive link: <span class="todo">[PASTE GOOGLE DRIVE LINK – shared with charlane.vallar@ustp.edu.ph]</span></p></body></html>

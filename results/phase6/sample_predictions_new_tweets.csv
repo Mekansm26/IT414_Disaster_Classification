@@ -1,0 +1,11 @@
+﻿my expectation,tweet,prediction,score,agrees
+Disaster,"BREAKING: 6.8 magnitude earthquake strikes off the coast, buildings collapsed an",Disaster,0.9596,yes
+Disaster,"Flash flood warning in effect until 9 PM. Roads underwater, residents told to ev",Disaster,0.2483,yes
+Disaster,"Train derailed near the station this morning, several passengers injured and tak",Disaster,2.1655,yes
+Disaster,"Wildfire spreads near the highway, residents evacuated as firefighters battle th",Disaster,0.5423,yes
+Disaster,"Typhoon makes landfall, thousands displaced and power out across the province",Disaster,0.6807,yes
+Not Disaster,"This new album is absolute fire, I can't stop listening",Not Disaster,-0.7489,yes
+Not Disaster,My exam today was a total disaster lol,Not Disaster,-0.7363,yes
+Not Disaster,"Going to the beach this weekend with friends, can't wait!",Not Disaster,-1.1551,yes
+Not Disaster,"Our team got crushed in the finals, what a massacre on the court",Not Disaster,-0.3896,yes
+Not Disaster,"Just finished a great book about the history of volcanoes, highly recommend it",Not Disaster,-0.5085,yes

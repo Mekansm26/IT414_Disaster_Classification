@@ -1,0 +1,121 @@
+2026-12-13 22:57:23,777 INFO Loaded model: Support Vector Machine (LinearSVC) (13221 TF-IDF features)
+
+========================================================================
+STARTING FLASK SERVER (python app/app.py)
+========================================================================
+Server ready after 5.34 s (process start -> first successful /api/health)
+
+========================================================================
+1. API TESTS (real HTTP requests)
+========================================================================
+[PASS] API-01 GET / returns the web page  ->  HTTP 200; text/html; charset=utf-8 (6780 bytes)
+[PASS] API-02 GET /api/health reports the loaded model  ->  HTTP 200; {"status": "ok", "model": "Support Vector Machine (LinearSVC)", "features": 13221, "labels": {"0": "Not Disast
+[PASS] API-03 POST /api/predict with a disaster tweet  ->  HTTP 200; {"success": true, "input": "Train derailed near the station this morning, several passengers injured and taken
+[PASS] API-04 POST /api/predict with a non-disaster tweet  ->  HTTP 200; {"success": true, "input": "Going to the beach this weekend with friends, can't wait!", "label": 0, "label_nam
+[PASS] API-05 Empty text  ->  HTTP 400; {"success": false, "error": "Please enter a tweet."}
+[PASS] API-06 Whitespace-only text  ->  HTTP 400; {"success": false, "error": "Please enter a tweet."}
+[PASS] API-07 Missing 'text' field  ->  HTTP 400; {"success": false, "error": "Send JSON like {\"text\": \"your tweet\"}."}
+[PASS] API-08 Malformed JSON body  ->  HTTP 400; {"success": false, "error": "Send JSON like {\"text\": \"your tweet\"}."}
+[PASS] API-09 Body is not JSON (text/plain)  ->  HTTP 400; {"success": false, "error": "Send JSON like {\"text\": \"your tweet\"}."}
+[PASS] API-10 JSON array instead of object  ->  HTTP 400; {"success": false, "error": "Send JSON like {\"text\": \"your tweet\"}."}
+[PASS] API-11 Non-string input (number)  ->  HTTP 400; {"success": false, "error": "The tweet must be text."}
+[PASS] API-12 Non-string input (list)  ->  HTTP 400; {"success": false, "error": "The tweet must be text."}
+[PASS] API-13 Non-string input (null)  ->  HTTP 400; {"success": false, "error": "Please enter a tweet."}
+[PASS] API-14 Input of 1,001 characters  ->  HTTP 400; {"success": false, "error": "The tweet is too long (1001 characters). Maximum is 1000."}
+[PASS] API-15 Input of exactly 1,000 characters (boundary, allowed)  ->  HTTP 200; {"success": true, "input": "flood flood flood flood flood flood flood flood flood flood flood flood flood floo
+[PASS] API-16 Only a link and emojis (nothing left after cleaning)  ->  HTTP 400; {"success": false, "error": "The tweet has no meaningful words after cleaning (only links, mentions, numbers, 
+[PASS] API-17 Request body larger than 16 KB  ->  HTTP 413; {"success": false, "error": "Request is too large."}
+[PASS] API-18 Invalid method GET /api/predict  ->  HTTP 405; {"success": false, "error": "Method not allowed. Use POST for /api/predict."}
+[PASS] API-19 Invalid method PUT /api/predict  ->  HTTP 405; {"success": false, "error": "Method not allowed. Use POST for /api/predict."}
+[PASS] API-20 Invalid method DELETE /api/predict  ->  HTTP 405; {"success": false, "error": "Method not allowed. Use POST for /api/predict."}
+[PASS] API-21 Invalid method PATCH /api/predict  ->  HTTP 405; {"success": false, "error": "Method not allowed. Use POST for /api/predict."}
+[PASS] API-22 Invalid method POST /api/health  ->  HTTP 405; {"success": false, "error": "Method not allowed. Use POST for /api/predict."}
+[PASS] API-23 Unknown API endpoint  ->  HTTP 404; {"success": false, "error": "API endpoint not found."}
+[PASS] API-24 Unknown page  ->  HTTP 404; text/html; charset=utf-8 (207 bytes)
+
+========================================================================
+1b. DIFFERENT TWEET FORMATS (all must be accepted and classified)
+========================================================================
+[PASS] FMT-01 Tweet format: ALL CAPS  ->  HTTP 200; Disaster (0.8715); cleaned 'huge explosion chemical plant people injure'
+[PASS] FMT-02 Tweet format: Hashtags and mentions  ->  HTTP 200; Disaster (0.187); cleaned 'flood emergency road close flood'
+[PASS] FMT-03 Tweet format: URL inside text  ->  HTTP 200; Disaster (0.5897); cleaned 'earthquake hit region soon'
+[PASS] FMT-04 Tweet format: Emojis with text  ->  HTTP 200; Disaster (0.5892); cleaned 'wildfire spread near town'
+[PASS] FMT-05 Tweet format: Curly apostrophes / contractions  ->  HTTP 200; Not Disaster (-1.301); cleaned 'not safe bridge collapse not cross'
+[PASS] FMT-06 Tweet format: Multi-line text  ->  HTTP 200; Disaster (0.545); cleaned 'storm update power line down stay indoors'
+[PASS] FMT-07 Tweet format: HTML entity  ->  HTTP 200; Disaster (0.1506); cleaned 'fire smoke report downtown'
+[PASS] FMT-08 Tweet format: Very short (one word)  ->  HTTP 200; Disaster (0.7162); cleaned 'earthquake'
+[PASS] FMT-09 Tweet format: Repeated punctuation  ->  HTTP 200; Not Disaster (-0.2307); cleaned 'help flood everywhere'
+[PASS] FMT-10 Tweet format: Non-English (Filipino)  ->  HTTP 200; Not Disaster (-0.8991); cleaned 'malakas na lindol sa batangas maraming bahay ang nasira'
+
+========================================================================
+2. MACHINE LEARNING INTEGRATION TESTS
+========================================================================
+[PASS] ML-01 App uses the saved LinearSVC model (best_model.pkl)  ->  LinearSVC, coef equal = True, intercept equal = True
+[PASS] ML-02 App uses the saved TF-IDF vectorizer (tfidf_vectorizer.pkl)  ->  vocab 13,221, same vocab = True, same idf = True, ngram (1, 2)
+[PASS] ML-03 App uses the same preprocessing function as training  ->  same function object = True; module file = src\preprocessing.py
+[PASS] ML-04 API predictions for all 2,156 test tweets match the evaluated model (Phase 5)  ->  2,156 / 2,156 identical labels; API accuracy 0.8530
+[PASS] ML-05 Predictions are generated dynamically (scores differ between tweets)  ->  2,046 distinct scores out of 2,156
+[PASS] ML-06 Output changes when the model object is replaced (no hidden rules)  ->  normal [1, 0] -> flipped model [0, 1] -> restored [1, 0]
+[PASS] ML-07 No hardcoded disaster keywords in app.py, script.js, predictor.py  ->  none found
+[PASS] ML-08 Correct labels: 1 = 'Disaster', 0 = 'Not Disaster', label = sign of score (300 tweets)  ->  all consistent
+
+========================================================================
+3. FUNCTIONAL AND UI TESTS (headless Microsoft Edge)
+========================================================================
+[PASS] FUN-01 Homepage loads with all main elements  ->  loaded=True, title='Disaster Tweet Classifier', elements present=True, load 661 ms
+[PASS] FUN-02 Character counter updates while typing and warns above 280  ->  '5 / 280 characters (tweet length)' | '300 / 280 characters (tweet length)' | warning style=True
+[PASS] FUN-03 Example button fills the text area  ->  'BREAKING: 6.8 magnitude earthquake strikes off the coast, bu...'
+[PASS] FUN-04 Submitting a disaster tweet shows 'Disaster'  ->  shown=True, label='Disaster', score=+2.1655
+[PASS] FUN-05 Result display shows sentence, score, cleaned text and recognised terms  ->  'This tweet appears to be about a real disaste...', clean='train derail near station morning severa...', terms=12
+[PASS] FUN-06 Submitting a non-disaster tweet (with Ctrl+Enter) shows 'Not Disaster'  ->  label='Not Disaster', score=-1.1551
+[PASS] FUN-10 Score meter marker is drawn at the position of the decision score  ->  100.0%, 21.1%
+[PASS] FUN-07 Clear button empties the text area and hides the result  ->  {'value': '', 'hidden': True, 'count': '0 / 280 characters (tweet length)', 'errHidden': True}
+[PASS] FUN-08 'How it works' panel shows the 5 system stages  ->  User interface -> API request -> Preprocessing -> ML model -> Output
+[PASS] FUN-09 Performance panel shows the real Phase 4 test metrics  ->  62.4%, 69.6%, 56.6%, 85.3%
+[PASS] UI-01 Desktop layout (1280 px wide)  ->  width 1280px, horizontal overflow=False, pipeline columns=5, metric columns=4
+[PASS] UI-02 Error message for empty input (client-side validation)  ->  visible=True, text='Please enter a tweet before classifying.', highlighted=True
+[PASS] UI-03 Server-side error message is shown on the page (link + emojis only)  ->  'The tweet has no meaningful words after cleaning (only links, mentions, numbers, emojis or very common words).'
+[PASS] UI-04 Error message when the server cannot be reached  ->  'Could not reach the server. Make sure the Flask app is running.'
+[PASS] UI-05 Loading state while waiting for the API  ->  during: {'disabled': True, 'text': 'Classifying...', 'spinner': 'block'}; after: {'disabled': False, 'text': 'Classify Tweet'}
+[PASS] UI-06 Both result types are visually distinct  ->  Disaster: {'border': 'rgb(217, 58, 50)', 'label': 'Disaster', 'icon': '!'}; Not Disaster: {'border': 'rgb(31, 138, 84)', 'label': 'Not Disaster', 'icon': '✓'}
+[PASS] UI-07 Mobile layout (375 px wide)  ->  width 375px, horizontal overflow=False, pipeline columns=1, metric columns=2, button inside screen=True
+[PASS] UI-08 Prediction works and fits the screen on mobile  ->  label='Disaster', horizontal overflow=False
+
+========================================================================
+4. PERFORMANCE TESTS (real HTTP to the running server)
+========================================================================
+[PASS] PERF-01 Application startup time (process start -> /api/health OK)  ->  5.34 s
+[PASS] PERF-02 200 consecutive prediction requests - average response time  ->  mean 19.3 ms, median 14.2 ms, 95th percentile 32.6 ms, max 103.1 ms
+[PASS] PERF-03 200 consecutive requests - failures  ->  0 errors
+[PASS] PERF-04 100 requests sent by 10 users at the same time  ->  0 errors; total 0.69 s (145.0 requests/s), mean 65.4 ms, max 120.0 ms
+[PASS] PERF-05 Server still healthy after all tests  ->  HTTP 200
+
+========================================================================
+5. WRITING TEST DOCUMENTATION
+========================================================================
+Status       PASS  FAIL
+Category               
+Functional     10     0
+API            34     0
+ML              8     0
+UI              8     0
+Performance     5     0
+Saved: results\phase8\api_test_results.csv
+Saved: results\phase8\performance_results.csv
+Saved: results\phase8\phase8_output.txt
+Saved: results\phase8\response_times.csv
+Saved: results\phase8\screenshots\desktop_disaster_result.png
+Saved: results\phase8\screenshots\desktop_error_empty.png
+Saved: results\phase8\screenshots\desktop_error_server.png
+Saved: results\phase8\screenshots\desktop_home.png
+Saved: results\phase8\screenshots\desktop_loading_state.png
+Saved: results\phase8\screenshots\desktop_not_disaster_result.png
+Saved: results\phase8\screenshots\mobile_home.png
+Saved: results\phase8\screenshots\mobile_result.png
+Saved: results\phase8\server_log.txt
+Saved: results\phase8\test_cases.csv
+Saved: results\phase8\test_results.md
+Saved: results\phase8\testing_summary.png
+
+65 / 65 test cases passed.
+Phase 8 complete.

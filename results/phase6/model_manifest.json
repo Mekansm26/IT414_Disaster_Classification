@@ -1,0 +1,21 @@
+{
+  "model": "Support Vector Machine (LinearSVC)",
+  "files": {
+    "models/best_model.pkl": "fd8020a3c2648e33075fb64d335e2bf5b00083fd1b8f8790d42d4f3a3842a505",
+    "models/tfidf_vectorizer.pkl": "0c61e6d66818b3c36d2c4e393df60e46bc129db45739e0bfbbffb3b68b5c835f",
+    "models/best_model_info.json": "6e72f93a8a72ab45fe35515c78b04850104935434227013066c83819adbff18c",
+    "src/preprocessing.py": "e4fe7c4c6dc152007dbde56d96974d75c1eaf32f58c4fe1d0bdce2ccad08fe48",
+    "src/predictor.py": "a113fd96a7157e7ee9fc755789c99126f798924031b662ef4c195b37ac87d1fb",
+    "models/linear_svc.pkl": "fd8020a3c2648e33075fb64d335e2bf5b00083fd1b8f8790d42d4f3a3842a505"
+  },
+  "vocabulary_size": 13221,
+  "ngram_range": [
+    1,
+    2
+  ],
+  "labels": {
+    "0": "Not Disaster",
+    "1": "Disaster"
+  },
+  "verified": true
+}

@@ -1,0 +1,12 @@
+  original              : Fire Engulfs Ambulance Conveying Corpse of Catholic Priest’s Mother; #streetjournal https://t.co/gK6dAGKRrL
+  html_unicode_fixed    : Fire Engulfs Ambulance Conveying Corpse of Catholic Priest's Mother; #streetjournal https://t.co/gK6dAGKRrL
+  lowercased            : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal https://t.co/gk6dagkrrl
+  urls_removed          : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal  
+  mentions_removed      : fire engulfs ambulance conveying corpse of catholic priest's mother; #streetjournal  
+  hashtags_split        : fire engulfs ambulance conveying corpse of catholic priest's mother;  streetjournal   
+  contractions_expanded : fire engulfs ambulance conveying corpse of catholic priest mother;  streetjournal   
+  noise_removed         : fire engulfs ambulance conveying corpse of catholic priest mother streetjournal
+  tokens                : ['fire', 'engulfs', 'ambulance', 'conveying', 'corpse', 'of', 'catholic', 'priest', 'mother', 'streetjournal']
+  no_stopwords          : ['fire', 'engulfs', 'ambulance', 'conveying', 'corpse', 'catholic', 'priest', 'mother', 'streetjournal']
+  lemmatized            : ['fire', 'engulf', 'ambulance', 'convey', 'corpse', 'catholic', 'priest', 'mother', 'streetjournal']
+  clean_text            : fire engulf ambulance convey corpse catholic priest mother streetjournal

@@ -1,0 +1,190 @@
+
+======================================================================
+1. LOAD PHASE 3 FEATURES (same split for every model)
+======================================================================
+X_train: (8623, 13221)   y_train: (8623,)
+X_test:  (2156, 13221)   y_test:  (2156,)
+TF-IDF ngram_range: (1, 2)   vocabulary: 13,221
+Test set: 378 Disaster, 1778 Not Disaster
+
+Metric averaging: average='binary', pos_label=1 (Disaster).
+Precision/recall/F1 describe how well each model finds DISASTER tweets - the class
+that matters and the minority class. Macro and weighted F1 are also reported.
+
+Baseline 'always Not Disaster': accuracy 0.8247, Disaster recall 0.0000, F1 0.0000
+
+======================================================================
+2. TRAIN AND EVALUATE ALL FIVE MODELS
+======================================================================
+
+----- Logistic Regression -----
+Training time: 0.18 s   |   training accuracy: 0.9337
+              precision    recall  f1-score   support
+
+Not Disaster     0.9343    0.8712    0.9016      1778
+    Disaster     0.5402    0.7116    0.6142       378
+
+    accuracy                         0.8432      2156
+   macro avg     0.7372    0.7914    0.7579      2156
+weighted avg     0.8652    0.8432    0.8512      2156
+
+Confusion matrix [rows = actual 0/1, columns = predicted 0/1]:
+[[1549  229]
+ [ 109  269]]
+
+----- Multinomial Naive Bayes -----
+Training time: 0.01 s   |   training accuracy: 0.9478
+              precision    recall  f1-score   support
+
+Not Disaster     0.8972    0.9719    0.9330      1778
+    Disaster     0.7826    0.4762    0.5921       378
+
+    accuracy                         0.8850      2156
+   macro avg     0.8399    0.7240    0.7626      2156
+weighted avg     0.8771    0.8850    0.8733      2156
+
+Confusion matrix [rows = actual 0/1, columns = predicted 0/1]:
+[[1728   50]
+ [ 198  180]]
+
+----- Support Vector Machine (LinearSVC) -----
+Training time: 0.09 s   |   training accuracy: 0.9734
+              precision    recall  f1-score   support
+
+Not Disaster     0.9320    0.8864    0.9086      1778
+    Disaster     0.5656    0.6958    0.6240       378
+
+    accuracy                         0.8530      2156
+   macro avg     0.7488    0.7911    0.7663      2156
+weighted avg     0.8678    0.8530    0.8587      2156
+
+Confusion matrix [rows = actual 0/1, columns = predicted 0/1]:
+[[1576  202]
+ [ 115  263]]
+
+----- Random Forest -----
+Training time: 46.91 s   |   training accuracy: 0.9998
+              precision    recall  f1-score   support
+
+Not Disaster     0.8829    0.9843    0.9309      1778
+    Disaster     0.8391    0.3862    0.5290       378
+
+    accuracy                         0.8794      2156
+   macro avg     0.8610    0.6852    0.7299      2156
+weighted avg     0.8753    0.8794    0.8604      2156
+
+Confusion matrix [rows = actual 0/1, columns = predicted 0/1]:
+[[1750   28]
+ [ 232  146]]
+
+----- Decision Tree -----
+Training time: 9.75 s   |   training accuracy: 0.9998
+              precision    recall  f1-score   support
+
+Not Disaster     0.9041    0.8645    0.8838      1778
+    Disaster     0.4715    0.5688    0.5156       378
+
+    accuracy                         0.8126      2156
+   macro avg     0.6878    0.7166    0.6997      2156
+weighted avg     0.8283    0.8126    0.8193      2156
+
+Confusion matrix [rows = actual 0/1, columns = predicted 0/1]:
+[[1537  241]
+ [ 163  215]]
+
+======================================================================
+3. 5-FOLD CROSS-VALIDATION ON THE TRAINING SET (test set not used)
+======================================================================
+(1, 1)  Logistic Regression                  F1 = 0.6388 ± 0.0214
+(1, 1)  Multinomial Naive Bayes              F1 = 0.5785 ± 0.0240
+(1, 1)  Support Vector Machine (LinearSVC)   F1 = 0.6362 ± 0.0127
+(1, 1)  Random Forest                        F1 = 0.5236 ± 0.0290
+(1, 1)  Decision Tree                        F1 = 0.4984 ± 0.0149
+(1, 2)  Logistic Regression                  F1 = 0.6435 ± 0.0237
+(1, 2)  Multinomial Naive Bayes              F1 = 0.5943 ± 0.0260
+(1, 2)  Support Vector Machine (LinearSVC)   F1 = 0.6455 ± 0.0098
+(1, 2)  Random Forest                        F1 = 0.5017 ± 0.0223
+(1, 2)  Decision Tree                        F1 = 0.4881 ± 0.0116
+
+Unigrams vs unigrams + bigrams (CV F1, training set only):
+ngram_range                         (1, 1)  (1, 2)  bigram gain
+Model                                                          
+Decision Tree                       0.4984  0.4881      -0.0103
+Logistic Regression                 0.6388  0.6435       0.0047
+Multinomial Naive Bayes             0.5785  0.5943       0.0157
+Random Forest                       0.5236  0.5017      -0.0220
+Support Vector Machine (LinearSVC)  0.6362  0.6455       0.0093
+
+======================================================================
+4. MODEL COMPARISON (test set, Disaster = positive class)
+======================================================================
+                                    Rank (by F1)  Accuracy  Precision  Recall  F1-score  Macro F1  Weighted F1  CV F1 (train, 5-fold)  Train accuracy  Train time (s)
+Model                                                                                                                                                                
+Support Vector Machine (LinearSVC)             1    0.8530     0.5656  0.6958    0.6240    0.7663       0.8587                 0.6455          0.9734            0.09
+Logistic Regression                            2    0.8432     0.5402  0.7116    0.6142    0.7579       0.8512                 0.6435          0.9337            0.18
+Multinomial Naive Bayes                        3    0.8850     0.7826  0.4762    0.5921    0.7626       0.8733                 0.5943          0.9478            0.01
+Random Forest                                  4    0.8794     0.8391  0.3862    0.5290    0.7299       0.8604                 0.5017          0.9998           46.91
+Decision Tree                                  5    0.8126     0.4715  0.5688    0.5156    0.6997       0.8193                 0.4881          0.9998            9.75
+
+======================================================================
+5. BEST MODEL SELECTION
+======================================================================
+Highest test F1 (Disaster): Support Vector Machine (LinearSVC)  F1 = 0.6240
+Runner-up:                  Logistic Regression  F1 = 0.6142  (difference 0.0098)
+Precision 0.5656 | Recall 0.6958 | Accuracy 0.8530
+Highest CV F1 on the training set: Support Vector Machine (LinearSVC) (0.6455)
+CV agrees with the test result.
+
+======================================================================
+6. SAMPLE ACTUAL vs PREDICTED CLASSIFICATIONS (test set)
+======================================================================
+                                                                                     tweet       actual       LogReg   NaiveBayes    LinearSVC RandomForest DecisionTree
+Abu Amrah family from #Gaza Strip have been homeless for two months after their house was      Disaster     Disaster     Disaster     Disaster     Disaster     Disaster
+Gunmen ‘open fire on protesters in Iran’ in videos that show blood on the streets of Tehra     Disaster     Disaster Not Disaster Not Disaster Not Disaster     Disaster
+There was a loud bang earlier today in ngei 1 estate...sounded like a transformer explodin     Disaster Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster
+Melbourne's air quality on Tuesday morning is at levels worse than predicted due to an inf     Disaster     Disaster     Disaster     Disaster     Disaster     Disaster
+Davinder Singh involved in negotiation of Kandahar flight hijack in 1999. Davinder Singh i     Disaster     Disaster Not Disaster     Disaster Not Disaster Not Disaster
+Trying to help untangle the epistemological smoke that the alt-right uses as cover to weap Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster
+And drumroll its beach girl. Henry tried to keep pressure on the wound and calls for an… h Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster     Disaster
+[BLINK ATTACK] Goal: 2k RTs 200 comments #KillThisLove #FaveChoreography #iHeartAwards htt Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster
+Yeah I personally want to see Walters there but I do see how putting Mbye there… https://t Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster
+4444!woot! Also. Totally panicking about crazy Agoraphobic panic girl traveling to Texas i Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster Not Disaster
+
+======================================================================
+7. SAVING CHARTS
+======================================================================
+Saved: results\phase4\confusion_matrices\all_confusion_matrices.png
+Saved: results\phase4\confusion_matrices\cm_decision_tree.png
+Saved: results\phase4\confusion_matrices\cm_linear_svc.png
+Saved: results\phase4\confusion_matrices\cm_logistic_regression.png
+Saved: results\phase4\confusion_matrices\cm_multinomial_naive_bayes.png
+Saved: results\phase4\confusion_matrices\cm_random_forest.png
+Saved: results\phase4\model_comparison.png
+Saved: results\phase4\ngram_cv_comparison.png
+
+======================================================================
+8. SAVE MODELS
+======================================================================
+Saved: models/logistic_regression.pkl
+Saved: models/multinomial_naive_bayes.pkl
+Saved: models/linear_svc.pkl
+Saved: models/random_forest.pkl
+Saved: models/decision_tree.pkl
+Saved: models/best_model.pkl  (Support Vector Machine (LinearSVC))
+Saved: models/best_model_info.json
+
+======================================================================
+9. PHASE 4 VERIFICATION
+======================================================================
+[PASS] Loaded Phase 3 features (same split for every model)
+[PASS] All five models trained and predicted
+[PASS] Every model predicts both classes
+[PASS] All saved models reload and give identical predictions
+[PASS] Retraining with the same seed gives identical predictions (reproducible)
+[PASS] best_model.pkl reloads and matches the selected model
+[PASS] Reported best F1 equals F1 recomputed from saved model
+[PASS] Best model = highest test F1 in the comparison table
+
+Saved: results/phase4/phase4_report.md
+
+Phase 4 complete.

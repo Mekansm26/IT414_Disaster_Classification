@@ -1,0 +1,37 @@
+{
+  "best_model_name": "Support Vector Machine (LinearSVC)",
+  "best_model_file": "models/best_model.pkl",
+  "copy_of": "models/linear_svc.pkl",
+  "algorithm_class": "LinearSVC",
+  "hyperparameters": {
+    "C": 0.5,
+    "class_weight": "balanced",
+    "dual": "auto",
+    "fit_intercept": true,
+    "intercept_scaling": 1,
+    "loss": "squared_hinge",
+    "max_iter": 5000,
+    "multi_class": "ovr",
+    "penalty": "l2",
+    "random_state": 42,
+    "tol": 0.0001,
+    "verbose": 0
+  },
+  "vectorizer_file": "models/tfidf_vectorizer.pkl",
+  "preprocessing_module": "src/preprocessing.py (clean_text)",
+  "labels": {
+    "0": "Not Disaster",
+    "1": "Disaster"
+  },
+  "selection_rule": "highest test F1-score for the Disaster class (average='binary', pos_label=1), considering precision, recall and training-set CV F1",
+  "test_metrics": {
+    "Accuracy": 0.853,
+    "Precision": 0.5656,
+    "Recall": 0.6958,
+    "F1-score": 0.624,
+    "Macro F1": 0.7663,
+    "Weighted F1": 0.8587
+  },
+  "cv_f1_train_5fold": 0.6455,
+  "random_state": 42
+}
